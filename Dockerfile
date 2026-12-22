@@ -1,5 +1,5 @@
 # pull node.js web server as "Base OS" (Host OS not mandatory, because docker runs already linux for itself)
-FROM node:14-alpine
+FROM node:24-alpine
 
 # directory in container, where app will be placed
 WORKDIR /usr/src/app
@@ -9,7 +9,7 @@ COPY rollup.config.js ./
 COPY package*.json ./
 
 # install dependencies from app
-RUN npm install
+RUN npm ci
 
 # get app and place in container
 COPY ./src ./src

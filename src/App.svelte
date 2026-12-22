@@ -7,43 +7,16 @@
   import { Router, Route } from "svelte-routing";
   import Home from "./pages/Home.svelte";
 
-  // this property is necessary declare to avoid ignore the Router
-  export let url = "";
-
-  // set language
-  $: if (!$isLocaleLoaded) setupI18n();
-
-  /** @type {"white" | "g10" | "g90" | "g100"} */
-  let theme;
-  $: document.documentElement.setAttribute("theme", theme);
-
-  /**
-   * Sets theme color based on user preferences
-   */
-  function setTheme() {
-    theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "g100"
-      : "white";
-  }
-
-  // set theme on mode change
-  window
-    .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", () => {
-      setTheme();
-    });
-
-  // init theme
-  setTheme();
+  // load the default language once at startup
+  setupI18n();
 
   // setup web manifest
-  var dynamicManifest = {
+  const dynamicManifest = {
     name: data.name,
     short_name: data.short_name,
     description: "Portfolio of " + data.name,
     start_url: window.location.origin,
     scope: window.location.origin,
-    display: "minimal-ui",
     icons: [
       {
         src: "/icon/android-chrome-192x192.png?v=2",
@@ -56,9 +29,9 @@
         type: "image/png",
       },
     ],
-    "theme_color": "#161616",
-    "background_color": "#161616",
-    "display": "standalone"
+    theme_color: "#161616",
+    background_color: "#161616",
+    display: "standalone",
   };
   const stringManifest = JSON.stringify(dynamicManifest);
   const blob = new Blob([stringManifest], { type: "application/json" });
@@ -84,7 +57,7 @@
   <meta name="twitter:image" content="img/social.jpg" />
 </svelte:head>
 
-<Router {url}>
+<Router>
   {#if $isLocaleLoaded}
     <Header />
     <main>

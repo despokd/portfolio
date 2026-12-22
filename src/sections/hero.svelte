@@ -6,11 +6,9 @@
   import Section from "../components/section.svelte";
   import Socials from "../components/socials.svelte";
 
-  let isMobile = window.innerWidth <= 671;
-  $: about = data.about[$localString] ? data.about[$localString] : "";
-  $: about_short = data.about_short[$localString]
-    ? data.about_short[$localString]
-    : "";
+  const isMobile = window.innerWidth <= 671;
+  const about = $derived(data.about[$localString] ?? "");
+  const about_short = $derived(data.about_short[$localString] ?? "");
 </script>
 
 <Section id={$_("hero.title")}>
@@ -38,7 +36,7 @@
 
 <style>
   .portrait {
-    box-shadow: 8px 10px 0px 0px var(--cds-interactive-01);
+    box-shadow: 8px 10px 0px 0px var(--cds-interactive);
   }
   .slogan {
     margin-bottom: var(--cds-spacing-04);

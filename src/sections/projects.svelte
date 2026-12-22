@@ -13,18 +13,18 @@
   import Section from "../components/section.svelte";
 
   // get projects from RSS
-  $: feed = {
+  let feed = $state({
     title: data.projectsFeed,
     href: data.projectsFeed,
     icon: {
       src: "",
       alt: "Source of projects",
     },
-  };
+  });
 
-  $: items = [];
-  let isLoading = true;
-  let isError = false;
+  let items = $state([]);
+  let isLoading = $state(true);
+  let isError = $state(false);
 
   Axios.get(data.projectsFeed, {
     responseType: "document",
@@ -32,18 +32,16 @@
     .then((response) => {
       // success
       // format data
-      let xmlFeed = response.data.children[0].children[0];
+      const xmlFeed = response.data.children[0].children[0];
       getFeed(xmlFeed);
-      [...xmlFeed.getElementsByTagName("item")].forEach((xmlItem) => {
-        items.push(getItem(xmlItem));
-      });
+      items = [...xmlFeed.getElementsByTagName("item")].map(getItem);
     })
     .catch((err) => {
       // error
       console.error(err);
       isError = true;
     })
-    .then(() => {
+    .finally(() => {
       // always executed
       isLoading = false;
     });
@@ -68,7 +66,7 @@
    * @param xmlItem
    */
   function getItem(xmlItem) {
-    let item = {
+    const item = {
       title: "",
       description: "",
       url: "",
@@ -164,10 +162,9 @@
     text-decoration: none;
   }
   h3 {
-    font-size: var(--cds-productive-heading-03-font-size);
+    font-size: var(--cds-heading-compact-02-font-size);
     text-decoration: underline;
-    -webkit-text-decoration-color: var(--cds-inverse-link);
-    text-decoration-color: var(--cds-inverse-link);
+    text-decoration-color: var(--cds-link-inverse);
   }
 
   h3,
@@ -186,8 +183,8 @@
   }
 
   .tag {
-    color: var(--cds-text-02);
-    font-size: var(--cds-body-short-01-font-size);
+    color: var(--cds-text-secondary);
+    font-size: var(--cds-body-compact-01-font-size);
     margin: var(--cds-spacing-01);
     word-break: break-all;
 

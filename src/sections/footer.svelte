@@ -3,7 +3,7 @@
   import Socials from "../components/socials.svelte";
   import Imprint from "../components/imprint.svelte";
 
-  let isMobile = window.innerWidth <= 671;
+  const isMobile = window.innerWidth <= 671;
 </script>
 
 <footer>

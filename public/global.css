@@ -169,15 +169,18 @@ section {
 }
 
 /* tiles */
+.bx--tile.tile--light {
+  background-color: var(--cds-layer-02);
+}
 a > .bx--tile {
-  color: var(--cds-text-01);
+  color: var(--cds-text-primary);
   text-decoration: none;
   outline-width: 0;
   transition: 0.1s ease-in;
 }
 a:hover > .bx--tile,
 a:focus > .bx--tile {
-  outline: 1px solid var(--cds-interactive-01);
+  outline: 1px solid var(--cds-interactive);
   transform: scale(1.05);
   z-index: 1;
 }
@@ -217,5 +220,5 @@ a:focus > .bx--tile {
 }
 
 #hero {
-  background: var(--cds-ui-01);
+  background: var(--cds-layer-01);
 }

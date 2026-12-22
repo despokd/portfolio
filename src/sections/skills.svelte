@@ -5,8 +5,7 @@
   import { Tile, Grid, Row, Column } from "carbon-components-svelte";
   import Section from "../components/section.svelte";
 
-  let orderedByValue = data.skills;
-  orderedByValue.sort((a, b) =>
+  const orderedByValue = [...data.skills].sort((a, b) =>
     a.percent < b.percent
       ? 1
       : a.percent === b.percent
@@ -20,17 +19,14 @@
     order by category
     add skills without category to 'other'
   */
-  let orderedByCategory = {
-    ...data.skillsCategories,
-    other: {},
-  };
-  Object.entries(orderedByCategory).forEach((cat) => {
-    cat[1].skills = [];
-  });
-  Object.entries(orderedByValue).forEach((skill) => {
-    let val = skill[1];
-    let category = val.category ? val.category : "other";
-    orderedByCategory[category].skills.push(val);
+  const orderedByCategory = Object.fromEntries(
+    Object.entries({ ...data.skillsCategories, other: {} }).map(
+      ([key, cat]) => [key, { ...cat, skills: [] }]
+    )
+  );
+  orderedByValue.forEach((skill) => {
+    const category = skill.category ? skill.category : "other";
+    orderedByCategory[category].skills.push(skill);
   });
 </script>
 
@@ -42,9 +38,7 @@
           <Column sm={4}>
             {#if category[0] !== "other"}
               <h3 class={"name-" + key}>
-                {category[1].name[$localString]
-                  ? category[1].name[$localString]
-                  : ""}
+                {category[1].name[$localString] ?? ""}
               </h3>
             {:else if category[0] === "other" && key !== 0}
               <h3 class={"name-" + key}>
@@ -62,10 +56,10 @@
               class={skill.percent <= 40 ? "skill hide-on-print" : "skill"}
             >
               <a href={skill.url} target="_blank">
-                <Tile light={skill.percent <= 50}>
+                <Tile class={skill.percent <= 50 ? "tile--light" : undefined}>
                   <label>
                     {skill.name}
-                    <progress max="100" value={skill.percent} />
+                    <progress max="100" value={skill.percent}></progress>
                   </label>
                 </Tile>
               </a>
@@ -95,17 +89,17 @@
     margin-bottom: 1px;
   }
   progress {
-    background-color: var(--cds-ui-04);
+    background-color: var(--cds-border-strong-01);
     width: 100%;
   }
   progress::-moz-progress-bar {
-    background-color: var(--cds-interactive-01);
+    background-color: var(--cds-interactive);
   }
   progress::-webkit-progress-bar {
-    background-color: var(--cds-ui-04);
+    background-color: var(--cds-border-strong-01);
   }
   progress::-webkit-progress-value {
-    background-color: var(--cds-interactive-01);
+    background-color: var(--cds-interactive);
   }
 
   label {

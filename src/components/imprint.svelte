@@ -1,15 +1,13 @@
-<svelte:options immutable={true} />
-
 <script>
   import data from "../data.json";
   import { _ } from "svelte-i18n";
   import { Button, Modal } from "carbon-components-svelte";
   import { localString } from "../services/i18n";
 
-  let open = false;
+  let open = $state(false);
 </script>
 
-<Button size="small" kind="tertiary" on:click={() => (open = true)}>
+<Button size="small" kind="tertiary" onclick={() => (open = true)}>
   {$_("imprint.title")}
 </Button>
 
@@ -17,8 +15,6 @@
   passiveModal
   bind:open
   modalHeading={$_("imprint.title")}
-  on:open
-  on:close
 >
   {#if $localString == "de"}
     <h2>Angaben gemäß &sect; 5 deutsches Telemediengesetz</h2>

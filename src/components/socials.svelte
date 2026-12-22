@@ -3,8 +3,7 @@
   import ContactButton from "./contactButton.svelte";
   import Social from "./social.svelte";
 
-  export let cta = false;
-  export let small = false;
+  let { cta = false, small = false } = $props();
 </script>
 
 {#if !small}

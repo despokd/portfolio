@@ -6,11 +6,10 @@
   import Section from "../components/section.svelte";
   import Employment from "../components/employment.svelte";
 
-  let orderedByDate = data.cv;
-  orderedByDate.sort((a, b) =>
+  const orderedByDate = [...data.cv].sort((a, b) =>
     new Date(a.from) < new Date(b.from)
       ? 1
-      : new Date(a.from) === new Date(b.from)
+      : new Date(a.from).getTime() === new Date(b.from).getTime()
       ? a.institution > b.institution
         ? 1
         : -1
@@ -21,17 +20,14 @@
     order by category
     add employments without category to default
   */
-  let orderedByCategory = {
-    default: {},
-    ...data.cvCategories,
-  };
-  Object.entries(orderedByCategory).forEach((cat) => {
-    cat[1].employments = [];
-  });
-  Object.entries(orderedByDate).forEach((employment) => {
-    let val = employment[1];
-    let category = val.category ? val.category : "default";
-    orderedByCategory[category].employments.push(val);
+  const orderedByCategory = Object.fromEntries(
+    Object.entries({ default: {}, ...data.cvCategories }).map(
+      ([key, cat]) => [key, { ...cat, employments: [] }]
+    )
+  );
+  orderedByDate.forEach((employment) => {
+    const category = employment.category ? employment.category : "default";
+    orderedByCategory[category].employments.push(employment);
   });
 </script>
 
@@ -42,9 +38,7 @@
         {#if category[0] !== "default"}
           <Column sm={4}>
             <h3 class={"name-" + key}>
-              {category[1].name[$localString]
-                ? category[1].name[$localString]
-                : ""}
+              {category[1].name[$localString] ?? ""}
             </h3>
           </Column>
         {/if}

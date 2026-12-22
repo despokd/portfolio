@@ -1,31 +1,29 @@
 <script>
   import { Tile, Column } from "carbon-components-svelte";
   import { _, localString } from "../services/i18n";
-  import data from "../data.json";
   import dateFormat from "dateformat";
 
-  export let employment;
+  let { employment } = $props();
 
-  $: title = employment.title[$localString]
-    ? employment.title[$localString]
-    : "";
-  $: description =
-    employment.description && employment.description[$localString]
-      ? employment.description[$localString]
-      : "";
+  const title = $derived(employment.title[$localString] ?? "");
+  const description = $derived(
+    employment.description?.[$localString] ?? ""
+  );
 
-  let dateFormated = "mm/yyyy";
-  let dateFrom = new Date(employment.from);
-  let dateTo = !isNaN(Date.parse(employment.to))
-    ? new Date(employment.to)
-    : employment.to;
-  let isActive = dateTo === "now" || dateTo === "" || dateTo >= new Date();
-  let isHightlight = isActive || employment.isHighlight;
+  const dateFormated = "mm/yyyy";
+  const dateFrom = $derived(new Date(employment.from));
+  const dateTo = $derived(
+    !isNaN(Date.parse(employment.to)) ? new Date(employment.to) : employment.to
+  );
+  const isActive = $derived(
+    dateTo === "now" || dateTo === "" || dateTo >= new Date()
+  );
+  const isHighlight = $derived(isActive || employment.isHighlight);
 </script>
 
 <Column sm={4} class="employment">
   <a href={employment.url} target="_blank">
-    <Tile light={!isHightlight}>
+    <Tile class={isHighlight ? undefined : "tile--light"}>
       <p class="institution">{employment.institution}</p>
       <p class="title">{title}</p>
       {#if description}
@@ -35,9 +33,9 @@
         {dateFrom instanceof Date
           ? dateFormat(dateFrom, dateFormated)
           : dateFrom}
-        {#if dateFormat(dateFrom, dateFormated) !== dateFormat(dateTo, dateFormated)}
+        {#if !(dateTo instanceof Date) || dateFormat(dateFrom, dateFormated) !== dateFormat(dateTo, dateFormated)}
           -
-          <span class:text-highlight={isActive}>
+          <span class={{ "text-highlight": isActive }}>
             {#if dateTo instanceof Date}
               {dateTo >= new Date()
                 ? $_('app.now')
@@ -62,8 +60,7 @@
 
   .institution {
     text-decoration: underline;
-    -webkit-text-decoration-color: var(--cds-inverse-link);
-    text-decoration-color: var(--cds-inverse-link);
+    text-decoration-color: var(--cds-link-inverse);
   }
   .institution,
   .title,
@@ -73,11 +70,11 @@
   .institution,
   .employed,
   .description {
-    color: var(--cds-text-02);
-    font-size: var(--cds-body-short-01-font-size);
+    color: var(--cds-text-secondary);
+    font-size: var(--cds-body-compact-01-font-size);
   }
   .title {
-    font-size: var(--cds-body-short-02-font-size);
+    font-size: var(--cds-body-compact-02-font-size);
   }
 
   .title,
@@ -86,6 +83,6 @@
   }
 
   .text-highlight {
-    color: var(--cds-interactive-01);
+    color: var(--cds-interactive);
   }
 </style>

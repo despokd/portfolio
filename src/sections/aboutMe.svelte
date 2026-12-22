@@ -5,11 +5,9 @@
   import { Tile, Grid, Row, Column } from "carbon-components-svelte";
   import Section from "../components/section.svelte";
 
-  let isMobile = window.innerWidth <= 671;
-  $: about = data.about[$localString] ? data.about[$localString] : "";
-  $: about_short = data.about_short[$localString]
-    ? data.about_short[$localString]
-    : "";
+  const isMobile = window.innerWidth <= 671;
+  const about = $derived(data.about[$localString] ?? "");
+  const about_short = $derived(data.about_short[$localString] ?? "");
 </script>
 
 <Section id="aboutMe" title={$_("aboutMe.title")}>
