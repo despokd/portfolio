@@ -1,5 +1,5 @@
 <script>
-  import data from "../data.json";
+  import config from "../config.js";
   import { _ } from "svelte-i18n";
   import dateFormat from "dateformat";
   import {
@@ -14,8 +14,8 @@
 
   // get projects from RSS
   let feed = $state({
-    title: data.projectsFeed,
-    href: data.projectsFeed,
+    title: config.projectsFeed,
+    href: config.projectsFeed,
     icon: {
       src: "",
       alt: "Source of projects",
@@ -26,7 +26,7 @@
   let isLoading = $state(true);
   let isError = $state(false);
 
-  Axios.get(data.projectsFeed, {
+  Axios.get(config.projectsFeed, {
     responseType: "document",
   })
     .then((response) => {

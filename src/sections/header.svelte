@@ -1,5 +1,5 @@
 <script>
-  import data from "../data.json";
+  import config from "../config.js";
   import { _ } from "svelte-i18n";
   import {
     Header,
@@ -30,7 +30,7 @@
 
 <Header
   persistentHamburgerMenu={true}
-  companyName={data.short_name}
+  companyName={config.shortName}
   platformName={$_("app.title")}
   bind:isSideNavOpen
 >

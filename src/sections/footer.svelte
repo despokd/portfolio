@@ -9,10 +9,10 @@
 <footer>
   <Grid>
     <Row>
-      <Column sm={4} md={6}>
+      <Column sm={4} md={8} lg={12}>
         <Socials cta small />
       </Column>
-      <Column class={!isMobile ? "text-right" : ""}>
+      <Column sm={4} md={8} lg={4} class={!isMobile ? "text-right" : ""}>
         <Imprint />
       </Column>
     </Row>

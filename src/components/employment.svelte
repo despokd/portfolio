@@ -12,37 +12,25 @@
 
   const dateFormated = "mm/yyyy";
   const dateFrom = $derived(new Date(employment.from));
-  const dateTo = $derived(
-    !isNaN(Date.parse(employment.to)) ? new Date(employment.to) : employment.to
-  );
-  const isActive = $derived(
-    dateTo === "now" || dateTo === "" || dateTo >= new Date()
-  );
-  const isHighlight = $derived(isActive || employment.isHighlight);
+  // no end date in Directus = current position
+  const dateTo = $derived(employment.to ? new Date(employment.to) : null);
+  const isActive = $derived(!dateTo || dateTo >= new Date());
 </script>
 
 <Column sm={4} class="employment">
   <a href={employment.url} target="_blank">
-    <Tile class={isHighlight ? undefined : "tile--light"}>
-      <p class="institution">{employment.institution}</p>
+    <Tile class={isActive ? undefined : "tile--light"}>
+      <p class="institution">{employment.institution[$localString]}</p>
       <p class="title">{title}</p>
       {#if description}
         <p class="description">{description}</p>
       {/if}
       <p class="employed">
-        {dateFrom instanceof Date
-          ? dateFormat(dateFrom, dateFormated)
-          : dateFrom}
-        {#if !(dateTo instanceof Date) || dateFormat(dateFrom, dateFormated) !== dateFormat(dateTo, dateFormated)}
+        {dateFormat(dateFrom, dateFormated)}
+        {#if !dateTo || dateFormat(dateFrom, dateFormated) !== dateFormat(dateTo, dateFormated)}
           -
           <span class={{ "text-highlight": isActive }}>
-            {#if dateTo instanceof Date}
-              {dateTo >= new Date()
-                ? $_('app.now')
-                : dateFormat(dateTo, dateFormated)}
-            {:else}
-              {$_('app.now')}
-            {/if}
+            {isActive ? $_("app.now") : dateFormat(dateTo, dateFormated)}
           </span>
         {/if}
       </p>

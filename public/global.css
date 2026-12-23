@@ -156,6 +156,12 @@ section {
   align-self: center;
 }
 
+/* rich text from Directus, which may arrive without <p> wrappers */
+.rich-text {
+  font-size: var(--cds-body-01-font-size);
+  line-height: var(--cds-body-01-line-height);
+}
+
 .img-responsive {
   width: 100%;
 }
@@ -197,22 +203,6 @@ a:focus > .bx--tile {
 .project a:hover > .bx--tile,
 .project a:focus > .bx--tile {
   transform: scale(1.007);
-}
-
-/* condensed adjustments */
-.skills-wrapper .bx--grid {
-  padding: 0 2rem;
-}
-
-@media (min-width: 672px) {
-  .skills-wrapper .bx--grid {
-    padding: 0 3rem;
-  }
-}
-@media (min-width: 1584px) {
-  .skills-wrapper .bx--grid {
-    padding: 0 3.5rem;
-  }
 }
 
 .bx--modal-container {

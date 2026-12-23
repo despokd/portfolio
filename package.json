@@ -5,7 +5,10 @@
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",
-    "start": "sirv public -s"
+    "start": "sirv public -s",
+    "content": "node scripts/fetch-content.js",
+    "prebuild": "npm run content",
+    "predev": "npm run content"
   },
   "type": "module",
   "devDependencies": {

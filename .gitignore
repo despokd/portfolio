@@ -5,3 +5,6 @@
 
 .DS_Store
 public/build.zip
+
+# generated from Directus by scripts/fetch-content.js
+/src/content.json

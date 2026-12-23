@@ -14,7 +14,7 @@
 
 ## Personalization
 
-1. Edit `data.json` in `/src` to your needs.
+1. Manage content in Directus (fetched at build time by `scripts/fetch-content.js`, URL via `DIRECTUS_URL`) and edit `src/config.js`.
 2. Update `portrait.jpg`, `profile.jpg` and `social.jpg` to your picture in `/public/img/`
 3. Update icon files in `/public/icon/`
 

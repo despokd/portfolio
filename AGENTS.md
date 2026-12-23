@@ -4,8 +4,13 @@ One-page portfolio: Svelte 5 + Carbon Components Svelte, bundled by Rollup into 
 
 ## Content
 
-- Site content lives in `src/data.json`. Localized fields are objects keyed by locale (`{ "en": …, "de": … }`), read via `$localString`.
+- Content lives in Directus (`https://directus.kdomaratius.de`). `scripts/fetch-content.js` runs before every build/dev and writes the gitignored `src/content.json`; the app imports it at build time, so the browser never calls Directus (and the CSP stays untouched).
+- Content changes need a rebuild: the deploy workflow listens for the `content-changed` repository dispatch.
+- Only `published` experiences are shown; the public role can also read drafts, so the filter lives in the script.
+- Localized fields are `{ de, en }` objects (the script maps `de-DE`/`en-GB`, falling back to any present locale), read via `$localString`.
+- `src/config.js` holds what Directus lacks: short name, email, default language, RSS feed URL.
 - UI strings live in `public/lang/{en,de}.json`, fetched at runtime by `src/services/i18n.js`. Add a key to both files.
+- `about` is HTML from a rich-text field, rendered with `{@html}`.
 
 ## Svelte
 

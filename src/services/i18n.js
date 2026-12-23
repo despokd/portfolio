@@ -1,10 +1,10 @@
 import { derived } from "svelte/store";
 import { addMessages, init, locale, _, date, time, number } from "svelte-i18n";
-import data from "../data.json";
+import config from "../config.js";
 
 const MESSAGE_FILE_URL_TEMPLATE = "./lang/{locale}.json";
 
-let defaultLang = data.defaultLanguage ? data.defaultLanguage : "en";
+const defaultLang = config.defaultLanguage;
 let cachedLocale;
 
 init({ fallbackLocale: defaultLang });

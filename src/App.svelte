@@ -1,6 +1,7 @@
 <script>
   import "carbon-components-svelte/css/all.css";
-  import data from "./data.json";
+  import content from "./content.json";
+  import config from "./config.js";
   import { setupI18n, isLocaleLoaded } from "./services/i18n";
   import { Loading } from "carbon-components-svelte";
   import Header from "./sections/header.svelte";
@@ -12,9 +13,9 @@
 
   // setup web manifest
   const dynamicManifest = {
-    name: data.name,
-    short_name: data.short_name,
-    description: "Portfolio of " + data.name,
+    name: content.name,
+    short_name: config.shortName,
+    description: "Portfolio of " + content.name,
     start_url: window.location.origin,
     scope: window.location.origin,
     icons: [
@@ -40,20 +41,20 @@
 </script>
 
 <svelte:head>
-  <title>{data.name}</title>
-  <meta name="author" content={data.name} />
-  <meta name="description" content="Portfolio page for {data.name}" />
+  <title>{content.name}</title>
+  <meta name="author" content={content.name} />
+  <meta name="description" content="Portfolio page for {content.name}" />
 
-  <meta property="og:title" content={data.name} />
-  <meta property="og:description" content="Portfolio page for {data.name}" />
+  <meta property="og:title" content={content.name} />
+  <meta property="og:description" content="Portfolio page for {content.name}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={window.location.href} />
   <meta property="og:image" content="img/social.jpg" />
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:creator" content={data.name} />
-  <meta name="twitter:title" content={data.name} />
-  <meta name="twitter:description" content="Portfolio page for {data.name}" />
+  <meta name="twitter:creator" content={content.name} />
+  <meta name="twitter:title" content={content.name} />
+  <meta name="twitter:description" content="Portfolio page for {content.name}" />
   <meta name="twitter:image" content="img/social.jpg" />
 </svelte:head>
 

@@ -1,5 +1,5 @@
 <script>
-  import data from "../data.json";
+  import content from "../content.json";
   import { _ } from "svelte-i18n";
   import { Grid, Row, Column } from "carbon-components-svelte";
   import LogoGithub from "carbon-icons-svelte/lib/LogoGithub.svelte";
@@ -10,8 +10,8 @@
 <Grid class="credits">
   <Row>
     <Column style="margin-bottom: var(--cds-spacing-04);">
-      {#if creator !== data.name}
-        <p>{$_("credits.customized_by")} {data.name}</p>
+      {#if creator !== content.name}
+        <p>{$_("credits.customized_by")} {content.name}</p>
       {/if}
       <p>
         {$_("credits.build_by")}

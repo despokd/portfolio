@@ -6,6 +6,7 @@ WORKDIR /usr/src/app
 
 # get config files from app and place them in container
 COPY rollup.config.js ./
+COPY scripts ./scripts
 COPY package*.json ./
 
 # install dependencies from app

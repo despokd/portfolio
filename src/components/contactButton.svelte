@@ -1,5 +1,5 @@
 <script>
-  import data from "../data.json";
+  import config from "../config.js";
   import { _ } from "svelte-i18n";
   import { Button } from "carbon-components-svelte";
   import Email from "carbon-icons-svelte/lib/Email.svelte";
@@ -10,6 +10,6 @@
 <Button
   class="cta"
   size={small ? "small" : undefined}
-  href="mailto:{data.contact.email}"
+  href="mailto:{config.email}"
   icon={Email}>{$_("socials.contact_me")}</Button
 >
