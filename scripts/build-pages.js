@@ -12,16 +12,21 @@ import {
   snippetPage,
   snippetsPage,
 } from "../src/services/head.js";
+import { LOCALES, localizedPath } from "../src/services/paths.js";
 
 const PUBLIC = new URL("../public/", import.meta.url);
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const locale = config.defaultLanguage;
 const template = await read("../src/index.html");
 const content = JSON.parse(await read("../src/content.json"));
-const texts = JSON.parse(await read(`../public/lang/${locale}.json`));
+const texts = Object.fromEntries(
+  await Promise.all(
+    LOCALES.map(async (l) => [l, JSON.parse(await read(`../public/lang/${l}.json`))])
+  )
+);
 
 const absolute = (path) => new URL(path, config.url).href;
+const pageUrl = (path, locale) => absolute(localizedPath(path, locale));
 const escape = (value) =>
   String(value)
     .replace(/&/g, "&amp;")
@@ -49,14 +54,22 @@ function renderHead(page) {
 
 /** Insert head and body into the template; functions keep `$` literal. */
 function renderPage(page, body) {
+  const { locale } = page;
+  const languages = LOCALES.filter((l) => page.path && l !== locale).map(
+    (l) => `<a href="${localizedPath(page.path, l)}" hreflang="${l}">${l.toUpperCase()}</a>`
+  );
   return template
-    .replace(/<html lang="[^"]*"/, () => `<html lang="${page.locale}"`)
+    .replace(/<html lang="[^"]*"/, () => `<html lang="${locale}"`)
     .replace("</head>", () => `\n${renderHead(page)}\n</head>`)
     .replace(
       /<body>\s*<\/body>/,
       () => `<body>
 <div id="static-page">
-<header><nav>${link("/", content.name)} ${link("/snippets", texts.snippets.title)}</nav></header>
+<header><nav>${[
+        link(localizedPath("/", locale), content.name),
+        link(localizedPath("/snippets", locale), texts[locale].snippets.title),
+        ...languages,
+      ].join(" ")}</nav></header>
 <main>
 ${body}
 </main>
@@ -65,40 +78,41 @@ ${body}
     );
 }
 
-const snippetList = (snippets) =>
+const snippetList = (snippets, locale) =>
   list(
     snippets.map(
       (snippet) =>
-        `${link(`/snippets/${snippet.slug}`, snippet.title)} ${time(snippet.date)}`
+        `${link(localizedPath(`/snippets/${snippet.slug}`, locale), snippet.title)} ${time(snippet.date)}`
     )
   );
 
-function homeBody() {
+function homeBody(locale) {
+  const text = texts[locale];
   const month = (date) => date.slice(0, 7);
   const jobs = [...content.cv]
     .sort((a, b) => b.from.localeCompare(a.from))
     .map((job) => {
-      const period = `${month(job.from)} – ${job.to ? month(job.to) : texts.app.now}`;
+      const period = `${month(job.from)} – ${job.to ? month(job.to) : text.app.now}`;
       return `${escape(job.title[locale])}, ${escape(job.institution[locale])} (${period})`;
     });
 
   return `<h1>${escape(content.name)}</h1>
 <p>${escape(content.slogan[locale])}</p>
 ${content.about[locale]}
-<h2>${escape(texts.cv.title)}</h2>
+<h2>${escape(text.cv.title)}</h2>
 ${list(jobs)}
-<h2>${escape(texts.skills.title)}</h2>
+<h2>${escape(text.skills.title)}</h2>
 ${list(content.skills.map((skill) => escape(skill.name[locale])))}
-<h2>${escape(texts.snippets.title)}</h2>
-${snippetList(content.snippets.slice(0, 4))}
-<p>${link("/snippets", texts.snippets.all)}</p>
+<h2>${escape(text.snippets.title)}</h2>
+${snippetList(content.snippets.slice(0, 4), locale)}
+<p>${link(localizedPath("/snippets", locale), text.snippets.all)}</p>
 <h2>Links</h2>
 ${list(content.socials.map(({ name, url }) => link(url, name)))}`;
 }
 
-const snippetBody = (snippet) => `<article>
+const snippetBody = (snippet, locale) => `<article lang="en">
 <h1>${escape(snippet.title)}</h1>
-<p>${time(snippet.date)}, ${link("/", content.name)}</p>
+<p>${time(snippet.date)}, ${link(localizedPath("/", locale), content.name)}</p>
 ${list(snippet.tags.map((tag) => escape(tag.name.en)))}
 ${snippet.html}
 </article>`;
@@ -113,9 +127,11 @@ function sitemap() {
       path: `/snippets/${snippet.slug}`,
       date: changed(snippet),
     })),
-  ].map(
-    ({ path, date }) =>
-      `<url><loc>${escape(absolute(path))}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`
+  ].flatMap(({ path, date }) =>
+    LOCALES.map(
+      (locale) =>
+        `<url><loc>${escape(pageUrl(path, locale))}</loc>${date ? `<lastmod>${date}</lastmod>` : ""}</url>`
+    )
   );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -124,11 +140,13 @@ ${urls.join("\n")}
 `;
 }
 
+/** The posts are in English, so the feed links to the English pages. */
 function feed() {
+  const locale = "en";
   const timestamp = (date) => `${date}T00:00:00Z`;
   const updated = (snippet) => timestamp(snippet.modified ?? snippet.date);
   const entries = content.snippets.map((snippet) => {
-    const url = escape(absolute(`/snippets/${snippet.slug}`));
+    const url = escape(pageUrl(`/snippets/${snippet.slug}`, locale));
     const html = snippet.html.replace(/(src|href)="\/(?!\/)/g, `$1="${absolute("/")}`);
     return `<entry>
 <title>${escape(snippet.title)}</title>
@@ -143,42 +161,53 @@ ${snippet.tags.map((tag) => `<category term="${escape(tag.name.en)}"/>`).join(""
   });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
-<title>${escape(`${texts.snippets.title} – ${content.name}`)}</title>
-<id>${absolute("/snippets")}</id>
-<link href="${absolute("/snippets")}"/>
+<title>${escape(`${texts[locale].snippets.title} – ${content.name}`)}</title>
+<id>${pageUrl("/snippets", locale)}</id>
+<link href="${pageUrl("/snippets", locale)}"/>
 <link rel="self" type="application/atom+xml" href="${absolute("/feed.xml")}"/>
 <updated>${content.snippets.map(updated).sort().at(-1)}</updated>
-<author><name>${escape(content.name)}</name><uri>${absolute("/")}</uri></author>
+<author><name>${escape(content.name)}</name><uri>${pageUrl("/", locale)}</uri></author>
 ${entries.join("\n")}
 </feed>
 `;
 }
 
-const files = {
-  "index.html": renderPage(homePage(content, locale), homeBody()),
-  "snippets.html": renderPage(
-    snippetsPage(content, locale, texts.snippets),
-    `<h1>${escape(texts.snippets.title)}</h1>\n${snippetList(content.snippets)}`
-  ),
-  "404.html": renderPage(
-    notFoundPage(content, locale, texts.not_found.text),
-    `<h1>404</h1>\n<p>${escape(texts.not_found.text)}</p>`
-  ),
-  "sitemap.xml": sitemap(),
-  "feed.xml": feed(),
+/** "/" → "index.html", "/en/snippets" → "en/snippets.html" */
+const fileName = (path) => `${path.slice(1) || "index"}.html`;
+
+const files = { "sitemap.xml": sitemap(), "feed.xml": feed() };
+const add = (page, body) => {
+  files[fileName(localizedPath(page.path, page.locale))] = renderPage(page, body);
 };
-for (const snippet of content.snippets) {
-  files[`snippets/${snippet.slug}.html`] = renderPage(
-    snippetPage(content, snippet),
-    snippetBody(snippet)
+
+for (const locale of LOCALES) {
+  const text = texts[locale];
+  add(homePage(content, locale), homeBody(locale));
+  add(
+    snippetsPage(content, locale, text.snippets),
+    `<h1>${escape(text.snippets.title)}</h1>\n${snippetList(content.snippets, locale)}`
   );
+  for (const snippet of content.snippets) {
+    add(snippetPage(content, snippet, locale), snippetBody(snippet, locale));
+  }
 }
 
+// the server has one error page; the app shows it in the language of the address
+const notFound = texts[config.defaultLanguage].not_found.text;
+files["404.html"] = renderPage(
+  notFoundPage(content, config.defaultLanguage, notFound),
+  `<h1>404</h1>\n<p>${escape(notFound)}</p>`
+);
+
 // start empty, so pages of removed snippets disappear
-const snippetDirectory = new URL("snippets/", PUBLIC);
-await rm(snippetDirectory, { recursive: true, force: true });
-await mkdir(snippetDirectory, { recursive: true });
+for (const directory of ["snippets/", "en/"]) {
+  await rm(new URL(directory, PUBLIC), { recursive: true, force: true });
+}
 await Promise.all(
-  Object.entries(files).map(([path, text]) => writeFile(new URL(path, PUBLIC), text))
+  Object.entries(files).map(async ([path, text]) => {
+    const file = new URL(path, PUBLIC);
+    await mkdir(new URL(".", file), { recursive: true });
+    await writeFile(file, text);
+  })
 );
 console.log(`Wrote ${Object.keys(files).length} static files → public/`);

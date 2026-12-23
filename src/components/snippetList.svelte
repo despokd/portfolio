@@ -1,5 +1,6 @@
 <script>
   import { Row, Column, Tile } from "carbon-components-svelte";
+  import { localHref } from "../services/i18n";
   import SnippetMeta from "./snippetMeta.svelte";
 
   /** @type {{ snippets: typeof import("../content.json").snippets }} */
@@ -9,7 +10,7 @@
 <Row>
   {#each snippets as snippet (snippet.slug)}
     <Column sm={4} md={4} lg={4} class="project">
-      <a href="/snippets/{snippet.slug}">
+      <a href={localHref(`/snippets/${snippet.slug}`)}>
         <Tile style="height: 100%;">
           <article>
             <h3>{snippet.title}</h3>

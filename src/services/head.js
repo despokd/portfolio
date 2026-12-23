@@ -2,11 +2,14 @@
 // (components/meta.svelte) and by scripts/build-pages.js, so the static HTML
 // and the running app describe a page the same way.
 import config from "../config.js";
+import { LOCALES, localizedPath } from "./paths.js";
 
 const OG_LOCALES = { de: "de_DE", en: "en_GB" };
 const IMAGE = { path: "/img/social.jpg", width: 1041, height: 833 };
 
 const absolute = (path) => new URL(path, config.url).href;
+/** Absolute URL of a page in a language. */
+const pageUrl = (path, locale) => absolute(localizedPath(path, locale));
 const personId = absolute("/#person");
 const websiteId = absolute("/#website");
 
@@ -22,7 +25,7 @@ const person = (content) => ({
  *   title: string, description: string, author: string, locale: string,
  *   path?: string, type?: string, noindex?: boolean,
  *   published?: string, modified?: string, tags?: string[], jsonLd?: object[],
- * }} Page
+ * }} Page `path` is the address without the language prefix
  */
 
 /** @returns {Page} */
@@ -40,7 +43,7 @@ export function homePage(content, locale) {
         "@id": websiteId,
         name: content.name,
         url: absolute("/"),
-        inLanguage: Object.keys(OG_LOCALES),
+        inLanguage: LOCALES,
         publisher: { "@id": personId },
       },
       {
@@ -79,19 +82,20 @@ export function snippetsPage(content, locale, { title, description }) {
           "@type": "ListItem",
           position: index + 1,
           name: snippet.title,
-          url: absolute(`/snippets/${snippet.slug}`),
+          url: pageUrl(`/snippets/${snippet.slug}`, locale),
         })),
       },
     ],
   };
 }
 
-/** @returns {Page} */
-export function snippetPage(content, snippet) {
+/**
+ * The posts are written in English; the locale is that of the page around them.
+ * @returns {Page}
+ */
+export function snippetPage(content, snippet, locale) {
   const path = `/snippets/${snippet.slug}`;
-  // the posts are written in English, whatever the interface language is
-  const locale = "en";
-  const tags = snippet.tags.map((tag) => tag.name[locale]);
+  const tags = snippet.tags.map((tag) => tag.name.en);
   const crumbs = [
     [content.name, "/"],
     ["Snippets", "/snippets"],
@@ -114,9 +118,9 @@ export function snippetPage(content, snippet) {
         "@id": absolute(`${path}#article`),
         headline: snippet.title,
         description: snippet.description,
-        url: absolute(path),
-        mainEntityOfPage: absolute(path),
-        inLanguage: locale,
+        url: pageUrl(path, locale),
+        mainEntityOfPage: pageUrl(path, locale),
+        inLanguage: "en",
         datePublished: snippet.date,
         dateModified: snippet.modified,
         keywords: tags,
@@ -131,7 +135,7 @@ export function snippetPage(content, snippet) {
           "@type": "ListItem",
           position: index + 1,
           name,
-          item: absolute(item),
+          item: pageUrl(item, locale),
         })),
       },
     ],
@@ -160,13 +164,20 @@ export function headElements(page) {
     tag: "meta",
     attributes: { property: name, content },
   });
-  const url = page.path && absolute(page.path);
+  const url = page.path && pageUrl(page.path, page.locale);
+  const alternate = (hreflang, locale) =>
+    page.path && {
+      tag: "link",
+      attributes: { rel: "alternate", hreflang, href: pageUrl(page.path, locale) },
+    };
 
   return [
     meta("description", page.description),
     meta("author", page.author),
     page.noindex && meta("robots", "noindex"),
     url && { tag: "link", attributes: { rel: "canonical", href: url } },
+    ...LOCALES.map((locale) => alternate(locale, locale)),
+    alternate("x-default", config.defaultLanguage),
 
     property("og:site_name", page.author),
     property("og:title", page.title),

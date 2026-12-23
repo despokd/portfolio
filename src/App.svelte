@@ -2,7 +2,7 @@
   import "carbon-components-svelte/css/all.css";
   import content from "./content.json";
   import config from "./config.js";
-  import { locale, setupI18n, isLocaleLoaded } from "./services/i18n";
+  import { localHref, pageLocale, setupI18n, isLocaleLoaded } from "./services/i18n";
   import { Loading } from "carbon-components-svelte";
   import Header from "./sections/header.svelte";
   import { Router, Route } from "svelte-routing";
@@ -11,7 +11,6 @@
   import Snippet from "./pages/Snippet.svelte";
   import NotFound from "./pages/NotFound.svelte";
 
-  // load the default language once at startup
   setupI18n();
 
   // the static copy of the page is only for clients without JavaScript; from
@@ -20,16 +19,15 @@
     .querySelectorAll("#static-page, head [data-static]")
     .forEach((element) => element.remove());
 
-  $effect(() => {
-    document.documentElement.lang = $locale;
-  });
+  // differs from the static HTML if the server fell back to another page
+  document.documentElement.lang = pageLocale;
 
   // setup web manifest
   const dynamicManifest = {
     name: content.name,
     short_name: config.shortName,
     description: "Portfolio of " + content.name,
-    start_url: window.location.origin,
+    start_url: window.location.origin + localHref("/"),
     scope: window.location.origin,
     icons: [
       {
@@ -53,7 +51,7 @@
   document.querySelector("#webmanifest").setAttribute("href", manifestURL);
 </script>
 
-<Router>
+<Router basepath={localHref("/")}>
   {#if $isLocaleLoaded}
     <Header />
     <main>
