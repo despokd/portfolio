@@ -38,6 +38,9 @@
     "imprint": {
         "title": "Imprint"
     },
+    "privacy": {
+        "title": "Privacy policy"
+    },
     "credits": {
         "customized_by": "Customized by",
         "build_by": "Build by"

@@ -11,6 +11,7 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 - Snippet tags that are highlighted skills in Directus (`isHightlighted`) are shown in bold.
 - Directus caches API responses for 5 minutes per user, so a deploy right after another one can still contain the old content.
 - Localized fields are `{ de, en }` objects (the script maps `de-DE`/`en-GB`, falling back to any present locale), read via `$localString`.
+- The imprint and privacy policy come from the Directus singleton `global` (rich text) and open as dialogs in the footer (`components/legalText.svelte`).
 - `src/config.js` holds what Directus lacks: short name, email, default language, RSS feed URL.
 - UI strings live in `public/lang/{en,de}.json`, fetched at runtime by `src/services/i18n.js`. Add a key to both files.
 - The address decides the language: German (`defaultLanguage`) has no prefix, English lives under `/en` (`src/services/paths.js`). Write internal links with `localHref("/snippets")`. Links load a new page, so the language never changes at runtime. Snippet posts are English in both versions.
