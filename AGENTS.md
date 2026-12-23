@@ -8,6 +8,7 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 - Content changes need a rebuild: the deploy workflow listens for the `content-changed` repository dispatch.
 - Only `published` experiences are shown; the public role can also read drafts, so the filter lives in the script.
 - Snippets (`/snippets`, `/snippets/<slug>`) are the `published` items of the Directus `post` collection, moved here from tequilian.de. `scripts/render-markdown.js` turns their Markdown into highlighted HTML at build time. Images belong in the Directus `Website` folder. `scripts/download-images.js` downloads every `/assets/<id>` image a post links to into the gitignored `public/assets/` as WebP, so the browser never loads from Directus. Files are not public: the build reads them with `DIRECTUS_TOKEN` (API-only user `Website build`). Without the token a local build keeps the last `src/content.json`.
+- Snippet tags that are highlighted skills in Directus (`isHightlighted`) are shown in bold.
 - Directus caches API responses for 5 minutes per user, so a deploy right after another one can still contain the old content.
 - Localized fields are `{ de, en }` objects (the script maps `de-DE`/`en-GB`, falling back to any present locale), read via `$localString`.
 - `src/config.js` holds what Directus lacks: short name, email, default language, RSS feed URL.

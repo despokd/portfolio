@@ -2,7 +2,7 @@
   import { date } from "svelte-i18n";
   import { localString } from "../services/i18n";
 
-  /** @type {{ snippet: { date: string, tags: Record<string, string>[] } }} */
+  /** @type {{ snippet: { date: string, tags: { name: Record<string, string>, highlighted: boolean }[] } }} */
   let { snippet } = $props();
 </script>
 
@@ -11,7 +11,7 @@
     {$date(new Date(snippet.date), { dateStyle: "long", timeZone: "UTC" })}
   </time>
   {#each snippet.tags as tag}
-    <span>{tag[$localString]}</span>
+    <span class={{ highlighted: tag.highlighted }}>{tag.name[$localString]}</span>
   {/each}
 </p>
 
@@ -23,5 +23,10 @@
     padding: 0;
     color: var(--cds-text-secondary);
     font-size: var(--cds-body-compact-01-font-size);
+  }
+
+  .highlighted {
+    color: var(--cds-text-primary);
+    font-weight: 700;
   }
 </style>

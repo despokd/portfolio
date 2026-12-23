@@ -83,7 +83,7 @@ async function fetchContent(resolveImage) {
     }),
     items("post", {
       fields:
-        "slug,title,date_created,content,tags.skill_key.key,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
+        "slug,title,date_created,content,tags.skill_key.key,tags.skill_key.isHightlighted,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
       "filter[status][_eq]": "published",
       sort: "-date_created",
       limit: "-1",
@@ -124,7 +124,10 @@ async function fetchContent(resolveImage) {
       tags: post.tags
         .map((tag) => tag.skill_key)
         .filter(Boolean)
-        .map((skill) => localized(skill.translations, "name", skill.key)),
+        .map((skill) => ({
+          name: localized(skill.translations, "name", skill.key),
+          highlighted: skill.isHightlighted === true,
+        })),
       html: await renderMarkdown(post.content, resolveImage),
     }))),
   };
