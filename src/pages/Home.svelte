@@ -1,5 +1,8 @@
 <script>
   import { onMount } from "svelte";
+  import content from "../content.json";
+  import { localString } from "../services/i18n";
+  import { homePage } from "../services/head.js";
   import { Grid, Row, Column } from "carbon-components-svelte";
 
   import Hero from "../sections/hero.svelte";
@@ -21,7 +24,7 @@
   });
 </script>
 
-<Meta />
+<Meta page={homePage(content, $localString)} />
 <Hero />
 <Grid style="padding: 0;">
   <Row>

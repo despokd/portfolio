@@ -12,7 +12,12 @@
     "snippets": {
         "title": "Snippets",
         "all": "All snippets",
-        "not_found": "This snippet does not exist."
+        "not_found": "This snippet does not exist.",
+        "description": "Short guides and code examples for CSS, WordPress, JavaScript, Svelte and more."
+    },
+    "not_found": {
+        "text": "This page does not exist.",
+        "home": "Go to the home page"
     },
     "skills": {
         "title": "Skills",

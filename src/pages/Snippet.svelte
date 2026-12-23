@@ -3,6 +3,8 @@
   import { _ } from "svelte-i18n";
   import { Button, Grid, Row, Column } from "carbon-components-svelte";
   import ArrowLeft from "carbon-icons-svelte/lib/ArrowLeft.svelte";
+  import { localString } from "../services/i18n";
+  import { notFoundPage, snippetPage } from "../services/head.js";
   import Meta from "../components/meta.svelte";
   import SnippetMeta from "../components/snippetMeta.svelte";
   import Footer from "../sections/footer.svelte";
@@ -11,9 +13,14 @@
   let { slug } = $props();
 
   const snippet = $derived(content.snippets.find((s) => s.slug === slug));
+  const page = $derived(
+    snippet
+      ? snippetPage(content, snippet)
+      : notFoundPage(content, $localString, $_("snippets.not_found"))
+  );
 </script>
 
-<Meta title={snippet?.title ?? $_("snippets.title")} type="article" />
+<Meta {page} />
 
 <Grid>
   <Row>

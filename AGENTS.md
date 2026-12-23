@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components Svelte, bundled by Rollup into `public/build/`. Client-only (code reads `window` at module level); no SSR, no tests.
+Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components Svelte, bundled by Rollup into `public/build/`. Client-only (code reads `window` at module level); no SSR, no tests. Crawlers without JavaScript get a generated static copy of each page (see "SEO").
 
 ## Content
 
@@ -25,7 +25,15 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 - Icons: `import Printer from "carbon-icons-svelte/lib/Printer.svelte"`; size via the `size` prop.
 
 - `svelte-routing` passes route params through a legacy slot: `{#snippet children({ params })}`.
-- Pages set their title and social tags with `components/meta.svelte`. Asset URLs start with `/`, because pages are nested.
+- Pages describe themselves with `<Meta page={…} />`, using the page functions in `services/head.js`. Asset URLs start with `/`, because pages are nested.
+
+## SEO
+
+- `scripts/build-pages.js` runs after the content script and writes one HTML file per page (`public/index.html`, `snippets.html`, `snippets/<slug>.html`, `404.html`), `sitemap.xml` and `feed.xml`. All are gitignored; the template is `src/index.html`.
+- `src/services/head.js` is the single source for titles, descriptions, Open Graph tags and JSON-LD, used by both that script and the app. It must stay free of browser APIs. `<Meta>` renders them in `<svelte:head>`.
+- The static copy (`#static-page` and `<head>` elements marked `data-static`) is hidden while JavaScript is available and removed when the app starts. A new page needs a page function in `head.js`, an entry in `build-pages.js` and a route in `App.svelte`.
+- `scripts/describe.js` derives a post's description from its prose; a paragraph `by [name](url)` counts as the credit for a source and ends up in `isBasedOn`.
+- The server must try `$uri.html` before its fallback, or crawlers get the home page for every snippet.
 
 ## Styling
 
@@ -41,7 +49,7 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 
 ## Content-Security-Policy
 
-The CSP meta tag in `public/index.html` is deliberate; leave it unchanged unless the user asks. It blocks the projects RSS feed (`data.projectsFeed`), so "Error loading projects" is expected.
+The CSP meta tag in `src/index.html` is deliberate; leave it unchanged unless the user asks. It blocks the projects RSS feed (`data.projectsFeed`), so "Error loading projects" is expected.
 
 ## Deploy
 

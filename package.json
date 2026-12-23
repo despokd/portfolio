@@ -7,8 +7,9 @@
     "dev": "rollup -c -w",
     "start": "sirv public -s",
     "content": "node scripts/fetch-content.js",
-    "prebuild": "npm run content",
-    "predev": "npm run content"
+    "pages": "node scripts/build-pages.js",
+    "prebuild": "npm run content && npm run pages",
+    "predev": "npm run content && npm run pages"
   },
   "type": "module",
   "devDependencies": {

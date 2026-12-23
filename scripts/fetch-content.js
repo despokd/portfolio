@@ -6,6 +6,7 @@
 //      content but not the images that posts link to).
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
+import { describePost, describeText, sources } from "./describe.js";
 import { createImageDownloader } from "./download-images.js";
 import { renderMarkdown } from "./render-markdown.js";
 
@@ -16,6 +17,8 @@ const TOKEN = process.env.DIRECTUS_TOKEN;
 const OUTPUT = new URL("../src/content.json", import.meta.url);
 const IMAGES = new URL("../public/assets/", import.meta.url);
 const LOCALES = ["de", "en"];
+// all older posts were imported on this day, so it says nothing about changes
+const IMPORT_DATE = "2023-11-12";
 const HEADERS = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
 
 /** GET a Directus items endpoint and return its `data`. */
@@ -68,6 +71,33 @@ function localizedList(translations, field, map) {
   );
 }
 
+/** Turn a Directus post into a snippet of the site. */
+async function snippet(post, resolveImage) {
+  const title = post.title.trim();
+  const tags = post.tags
+    .map((tag) => tag.skill_key)
+    .filter(Boolean)
+    .map((skill) => ({
+      name: localized(skill.translations, "name", skill.key),
+      highlighted: skill.isHightlighted === true,
+    }));
+  const date = post.date_created.slice(0, 10);
+  const updated = post.date_updated?.slice(0, 10);
+  const html = await renderMarkdown(post.content, resolveImage);
+
+  return {
+    slug: post.slug,
+    title,
+    date,
+    // left out of the JSON if unknown
+    modified: updated > date && updated !== IMPORT_DATE ? updated : undefined,
+    description: describePost({ title, tags: tags.map((tag) => tag.name.en), html }),
+    sources: sources(html),
+    tags,
+    html,
+  };
+}
+
 async function fetchContent(resolveImage) {
   const [me, experiences, links, skills, posts] = await Promise.all([
     items("me", { fields: "name,translations.*" }),
@@ -83,17 +113,22 @@ async function fetchContent(resolveImage) {
     }),
     items("post", {
       fields:
-        "slug,title,date_created,content,tags.skill_key.key,tags.skill_key.isHightlighted,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
+        "slug,title,date_created,date_updated,content,tags.skill_key.key,tags.skill_key.isHightlighted,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
       "filter[status][_eq]": "published",
       sort: "-date_created",
       limit: "-1",
     }),
   ]);
 
+  const about = localized(me.translations, "description");
+
   return {
     name: me.name,
     slogan: localized(me.translations, "slogan"),
-    about: localized(me.translations, "description"),
+    about,
+    description: Object.fromEntries(
+      Object.entries(about).map(([l, html]) => [l, describeText(html)])
+    ),
     aboutMe: {
       languages: localizedList(me.translations, "languages", (get) => ({
         name: get("name"),
@@ -117,19 +152,7 @@ async function fetchContent(resolveImage) {
       name: localized(skill.translations, "name", skill.key),
       highlighted: skill.isHightlighted === true,
     })),
-    snippets: await Promise.all(posts.map(async (post) => ({
-      slug: post.slug,
-      title: post.title.trim(),
-      date: post.date_created.slice(0, 10),
-      tags: post.tags
-        .map((tag) => tag.skill_key)
-        .filter(Boolean)
-        .map((skill) => ({
-          name: localized(skill.translations, "name", skill.key),
-          highlighted: skill.isHightlighted === true,
-        })),
-      html: await renderMarkdown(post.content, resolveImage),
-    }))),
+    snippets: await Promise.all(posts.map((post) => snippet(post, resolveImage))),
   };
 }
 
