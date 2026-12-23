@@ -9,6 +9,11 @@
     "coming_soon": "Demnächst verfügbar",
     "posted_on": "Veröffentlicht auf"
   },
+  "snippets": {
+    "title": "Snippets",
+    "all": "Alle Snippets",
+    "not_found": "Dieses Snippet gibt es nicht."
+  },
   "skills": {
     "title": "Skills",
     "other": "Sonstiges",

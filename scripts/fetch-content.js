@@ -5,6 +5,7 @@
 //      DIRECTUS_TOKEN (optional; the public role can read the content).
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
+import { renderMarkdown } from "./render-markdown.js";
 
 const BASE_URL = (
   process.env.DIRECTUS_URL ?? "https://directus.kdomaratius.de"
@@ -64,7 +65,7 @@ function localizedList(translations, field, map) {
 }
 
 async function fetchContent() {
-  const [me, experiences, links, skills] = await Promise.all([
+  const [me, experiences, links, skills, posts] = await Promise.all([
     items("me", { fields: "name,translations.*" }),
     items("experience", {
       fields: "type,start,end,place_url,translations.*",
@@ -74,6 +75,13 @@ async function fetchContent() {
     items("Links", { fields: "name,url", sort: "sort", limit: "-1" }),
     items("skill", {
       fields: "key,isHightlighted,translations.languages_code,translations.name",
+      limit: "-1",
+    }),
+    items("post", {
+      fields:
+        "slug,title,date_created,content,tags.skill_key.key,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
+      "filter[status][_eq]": "published",
+      sort: "-date_created",
       limit: "-1",
     }),
   ]);
@@ -104,6 +112,16 @@ async function fetchContent() {
       key: skill.key,
       name: localized(skill.translations, "name", skill.key),
       highlighted: skill.isHightlighted === true,
+    })),
+    snippets: posts.map((post) => ({
+      slug: post.slug,
+      title: post.title.trim(),
+      date: post.date_created.slice(0, 10),
+      tags: post.tags
+        .map((tag) => tag.skill_key)
+        .filter(Boolean)
+        .map((skill) => localized(skill.translations, "name", skill.key)),
+      html: renderMarkdown(post.content),
     })),
   };
 }
