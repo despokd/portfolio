@@ -2,7 +2,8 @@
 // which the app imports at build time. Runs before `npm run build` / `dev`.
 //
 // Env: DIRECTUS_URL (default https://directus.kdomaratius.de),
-//      DIRECTUS_TOKEN (optional; the public role can read the content).
+//      DIRECTUS_TOKEN (user who can read files; the public role can read the
+//      content but not the images that posts link to).
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { createImageDownloader } from "./download-images.js";

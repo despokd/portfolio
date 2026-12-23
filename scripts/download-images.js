@@ -23,7 +23,7 @@ export function createImageDownloader({ baseUrl, headers }) {
     const response = await fetch(url, { headers });
     if (!response.ok) {
       throw new Error(
-        `image ${url} → ${response.status}; is it in the public Directus folder?`
+        `image ${url} → ${response.status}; does DIRECTUS_TOKEN belong to a user who can read files?`
       );
     }
     const type = (response.headers.get("content-type") ?? "").split(";")[0];
@@ -42,8 +42,7 @@ export function createImageDownloader({ baseUrl, headers }) {
       const id =
         url.origin === new URL(baseUrl).origin &&
         url.pathname.match(ASSET_PATH)?.[1].toLowerCase();
-      // older posts link ../thumbnails/…, which the site serves itself
-      if (!id) return href.replace(/^(\.\.\/)+/, "/");
+      if (!id) return href;
 
       if (!downloads.has(id)) downloads.set(id, download(id));
       return `/assets/${(await downloads.get(id)).name}`;
