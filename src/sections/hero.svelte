@@ -13,7 +13,7 @@
   <Grid>
     <Row>
       <Column sm={4} md={0}>
-        <img class="portrait" src="img/profile.jpg" alt={content.name} />
+        <img class="portrait" src="/img/profile.jpg" alt={content.name} />
       </Column>
       <Column class="align-center" padding md={6} lg={10}>
         <h1>{content.name}</h1>
@@ -24,7 +24,7 @@
       <Column sm={0} md={2} lg={{ span: 4, offset: 2 }}>
         <img
           class="portrait img-responsive"
-          src="img/portrait.jpg"
+          src="/img/portrait.jpg"
           alt={content.name}
         />
       </Column>

@@ -25,11 +25,13 @@
     { title: $_("aboutMe.title"), path: "/#aboutMe" },
     { title: $_("skills.title"), path: "/#skills" },
     { title: $_("projects.title"), path: "/#projects" },
+    { title: $_("snippets.title"), path: "/snippets" },
   ]);
 </script>
 
 <Header
   persistentHamburgerMenu={true}
+  href="/"
   companyName={config.shortName}
   platformName={$_("app.title")}
   bind:isSideNavOpen

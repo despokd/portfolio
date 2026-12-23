@@ -7,6 +7,8 @@
   import Header from "./sections/header.svelte";
   import { Router, Route } from "svelte-routing";
   import Home from "./pages/Home.svelte";
+  import Snippets from "./pages/Snippets.svelte";
+  import Snippet from "./pages/Snippet.svelte";
 
   // load the default language once at startup
   setupI18n();
@@ -40,29 +42,17 @@
   document.querySelector("#webmanifest").setAttribute("href", manifestURL);
 </script>
 
-<svelte:head>
-  <title>{content.name}</title>
-  <meta name="author" content={content.name} />
-  <meta name="description" content="Portfolio page for {content.name}" />
-
-  <meta property="og:title" content={content.name} />
-  <meta property="og:description" content="Portfolio page for {content.name}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={window.location.href} />
-  <meta property="og:image" content="img/social.jpg" />
-
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:creator" content={content.name} />
-  <meta name="twitter:title" content={content.name} />
-  <meta name="twitter:description" content="Portfolio page for {content.name}" />
-  <meta name="twitter:image" content="img/social.jpg" />
-</svelte:head>
-
 <Router>
   {#if $isLocaleLoaded}
     <Header />
     <main>
       <Route path="/"><Home /></Route>
+      <Route path="/snippets"><Snippets /></Route>
+      <Route path="/snippets/:slug">
+        {#snippet children({ params })}
+          <Snippet slug={params.slug} />
+        {/snippet}
+      </Route>
     </main>
   {:else}
     <main><Loading /></main>

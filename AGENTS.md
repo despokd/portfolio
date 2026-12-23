@@ -1,12 +1,13 @@
 # AGENTS.md
 
-One-page portfolio: Svelte 5 + Carbon Components Svelte, bundled by Rollup into `public/build/`. Client-only (code reads `window` at module level); no SSR, no tests.
+Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components Svelte, bundled by Rollup into `public/build/`. Client-only (code reads `window` at module level); no SSR, no tests.
 
 ## Content
 
 - Content lives in Directus (`https://directus.kdomaratius.de`). `scripts/fetch-content.js` runs before every build/dev and writes the gitignored `src/content.json`; the app imports it at build time, so the browser never calls Directus (and the CSP stays untouched).
 - Content changes need a rebuild: the deploy workflow listens for the `content-changed` repository dispatch.
 - Only `published` experiences are shown; the public role can also read drafts, so the filter lives in the script.
+- Snippets (`/snippets`, `/snippets/<slug>`) are the `published` items of the Directus `post` collection, moved here from tequilian.de. `scripts/render-markdown.js` turns their Markdown into highlighted HTML at build time. Images belong in the Directus `Website` folder, which the public role may read. `scripts/download-images.js` downloads every `/assets/<id>` image a post links to into the gitignored `public/assets/` as WebP, so the browser never loads from Directus. Older posts link `../thumbnails/…`, served from `public/thumbnails/`.
 - Localized fields are `{ de, en }` objects (the script maps `de-DE`/`en-GB`, falling back to any present locale), read via `$localString`.
 - `src/config.js` holds what Directus lacks: short name, email, default language, RSS feed URL.
 - UI strings live in `public/lang/{en,de}.json`, fetched at runtime by `src/services/i18n.js`. Add a key to both files.
@@ -20,6 +21,9 @@ One-page portfolio: Svelte 5 + Carbon Components Svelte, bundled by Rollup into 
   - Dispatched events (e.g. `RadioButtonGroup` change): use a function binding, `bind:selected={() => value, setValue}`.
   - Named slots: pass a snippet of the same name (`{#snippet skipToContent()}`).
 - Icons: `import Printer from "carbon-icons-svelte/lib/Printer.svelte"`; size via the `size` prop.
+
+- `svelte-routing` passes route params through a legacy slot: `{#snippet children({ params })}`.
+- Pages set their title and social tags with `components/meta.svelte`. Asset URLs start with `/`, because pages are nested.
 
 ## Styling
 

@@ -1,4 +1,5 @@
 <script>
+  import { onMount } from "svelte";
   import { Grid, Row, Column } from "carbon-components-svelte";
 
   import Hero from "../sections/hero.svelte";
@@ -6,10 +7,21 @@
   import CV from "../sections/cv.svelte";
   import AboutMe from "../sections/aboutMe.svelte";
   import Projects from "../sections/projects.svelte";
+  import Snippets from "../sections/snippets.svelte";
   import Footer from "../sections/footer.svelte";
   import Credits from "../components/credits.svelte";
+  import Meta from "../components/meta.svelte";
+
+  // the browser looks for the anchor before the app has rendered, so links
+  // like /#cv from another page need a second try
+  onMount(() => {
+    const id = window.location.hash.slice(1);
+    // after svelte-routing has reset the scroll position
+    if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView());
+  });
 </script>
 
+<Meta />
 <Hero />
 <Grid style="padding: 0;">
   <Row>
@@ -19,5 +31,6 @@
 </Grid>
 <Skills />
 <Projects />
+<Snippets />
 <Footer />
 <Credits />
