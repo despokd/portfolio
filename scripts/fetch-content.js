@@ -71,16 +71,31 @@ function localizedList(translations, field, map) {
   );
 }
 
-/** Turn a Directus post into a snippet of the site. */
-async function snippet(post, resolveImage) {
-  const title = post.title.trim();
-  const tags = post.tags
-    .map((tag) => tag.skill_key)
+/** Turn the skills linked to a post or project into tags. */
+const skillTags = (rows) =>
+  rows
+    .map((row) => row.skill_key)
     .filter(Boolean)
     .map((skill) => ({
       name: localized(skill.translations, "name", skill.key),
       highlighted: skill.isHightlighted === true,
     }));
+
+/** "https://github.com/user/repo" → "repo", "https://www.site.de/x" → "site.de" */
+function nameFromUrl(url) {
+  const { hostname, pathname } = new URL(url);
+  const repository = hostname === "github.com" && pathname.split("/")[2];
+  return repository || hostname.replace(/^www\./, "");
+}
+
+/** Manual order first, then the newest; projects without a year come last. */
+const byOrder = (a, b) =>
+  (a.sort ?? Infinity) - (b.sort ?? Infinity) || (b.year ?? 0) - (a.year ?? 0);
+
+/** Turn a Directus post into a snippet of the site. */
+async function snippet(post, resolveImage) {
+  const title = post.title.trim();
+  const tags = skillTags(post.tags);
   const date = post.date_created.slice(0, 10);
   const updated = post.date_updated?.slice(0, 10);
   const html = await renderMarkdown(post.content, resolveImage);
@@ -99,7 +114,7 @@ async function snippet(post, resolveImage) {
 }
 
 async function fetchContent(resolveImage) {
-  const [me, experiences, links, skills, posts, global] = await Promise.all([
+  const [me, experiences, links, skills, projects, posts, global] = await Promise.all([
     items("me", { fields: "name,translations.*" }),
     items("experience", {
       fields: "type,start,end,place_url,translations.*",
@@ -109,6 +124,13 @@ async function fetchContent(resolveImage) {
     items("Links", { fields: "name,url", sort: "sort", limit: "-1" }),
     items("skill", {
       fields: "key,isHightlighted,translations.languages_code,translations.name",
+      limit: "-1",
+    }),
+    items("project", {
+      fields:
+        "url,year,sort,translations.languages_code,translations.name,translations.description,skills.skill_key.key,skills.skill_key.isHightlighted,skills.skill_key.translations.languages_code,skills.skill_key.translations.name",
+      "filter[status][_eq]": "published",
+      "filter[url][_nnull]": "true",
       limit: "-1",
     }),
     items("post", {
@@ -154,6 +176,13 @@ async function fetchContent(resolveImage) {
       key: skill.key,
       name: localized(skill.translations, "name", skill.key),
       highlighted: skill.isHightlighted === true,
+    })),
+    projects: projects.sort(byOrder).map((project) => ({
+      name: localized(project.translations, "name", nameFromUrl(project.url)),
+      description: localized(project.translations, "description"),
+      url: project.url,
+      year: project.year,
+      tags: skillTags(project.skills),
     })),
     snippets: await Promise.all(posts.map((post) => snippet(post, resolveImage))),
     imprint: localized(global.translations, "imprint"),

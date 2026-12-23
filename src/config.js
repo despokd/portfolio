@@ -5,5 +5,4 @@ export default {
   shortName: "KD",
   email: "contact@kdomaratius.de",
   defaultLanguage: "de",
-  projectsFeed: "https://tequilian.de/category/projekte/feed/",
 };

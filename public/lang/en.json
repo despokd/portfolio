@@ -4,10 +4,7 @@
         "now": "Now"
     },
     "projects": {
-        "title": "Projects",
-        "error": "Error loading projects",
-        "coming_soon": "Coming soon",
-        "posted_on": "Posted on"
+        "title": "Projects"
     },
     "snippets": {
         "title": "Snippets",

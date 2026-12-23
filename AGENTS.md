@@ -6,13 +6,14 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 
 - Content lives in Directus (`https://directus.kdomaratius.de`). `scripts/fetch-content.js` runs before every build/dev and writes the gitignored `src/content.json`; the app imports it at build time, so the browser never calls Directus (and the CSP stays untouched).
 - Content changes need a rebuild: the deploy workflow listens for the `content-changed` repository dispatch.
-- Only `published` experiences are shown; the public role can also read drafts, so the filter lives in the script.
+- Only `published` experiences and projects are shown; the public role can also read drafts, so the filter lives in the script.
 - Snippets (`/snippets`, `/snippets/<slug>`) are the `published` items of the Directus `post` collection, moved here from tequilian.de. `scripts/render-markdown.js` turns their Markdown into highlighted HTML at build time. Images belong in the Directus `Website` folder. `scripts/download-images.js` downloads every `/assets/<id>` image a post links to into the gitignored `public/assets/` as WebP, so the browser never loads from Directus. Files are not public: the build reads them with `DIRECTUS_TOKEN` (API-only user `Website build`). Without the token a local build keeps the last `src/content.json`.
-- Snippet tags that are highlighted skills in Directus (`isHightlighted`) are shown in bold.
+- Projects come from the collection `project`: sorted by `sort`, then newest `year`. Without a translated name the name is derived from the URL (repository or domain); projects without a URL are left out.
+- Snippet and project tags that are highlighted skills in Directus (`isHightlighted`) are shown in bold.
 - Directus caches API responses for 5 minutes per user, so a deploy right after another one can still contain the old content.
 - Localized fields are `{ de, en }` objects (the script maps `de-DE`/`en-GB`, falling back to any present locale), read via `$localString`.
 - The imprint and privacy policy come from the Directus singleton `global` (rich text) and open as dialogs in the footer (`components/legalText.svelte`).
-- `src/config.js` holds what Directus lacks: short name, email, default language, RSS feed URL.
+- `src/config.js` holds what Directus lacks: short name, email, default language.
 - UI strings live in `public/lang/{en,de}.json`, fetched at runtime by `src/services/i18n.js`. Add a key to both files.
 - The address decides the language: German (`defaultLanguage`) has no prefix, English lives under `/en` (`src/services/paths.js`). Write internal links with `localHref("/snippets")`. Links load a new page, so the language never changes at runtime. Snippet posts are English in both versions.
 - `about` is HTML from a rich-text field, rendered with `{@html}`.
@@ -52,7 +53,7 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 
 ## Content-Security-Policy
 
-The CSP meta tag in `src/index.html` is deliberate; leave it unchanged unless the user asks. It blocks the projects RSS feed (`data.projectsFeed`), so "Error loading projects" is expected.
+The CSP meta tag in `src/index.html` is deliberate; leave it unchanged unless the user asks.
 
 ## Deploy
 
