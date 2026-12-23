@@ -212,3 +212,22 @@ a:focus > .bx--tile {
 #hero {
   background: var(--cds-layer-01);
 }
+
+/* static copy of the page for clients without JavaScript; the app replaces it */
+@media (scripting: enabled) {
+  #static-page {
+    display: none;
+  }
+}
+#static-page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+#static-page img {
+  max-width: 100%;
+  height: auto;
+}
+#static-page pre {
+  overflow-x: auto;
+}

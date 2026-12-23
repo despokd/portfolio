@@ -1,31 +1,17 @@
 <script>
-  import content from "../content.json";
+  import { headElements } from "../services/head.js";
 
-  /** @type {{ title?: string, type?: string }} */
-  let { title = "", type = "website" } = $props();
-
-  const fullTitle = $derived(
-    title ? `${title} – ${content.name}` : content.name
-  );
-  const description = $derived(title || `Portfolio page for ${content.name}`);
-  const { origin, pathname } = window.location;
-  const image = `${origin}/img/social.jpg`;
+  /** @type {{ page: import("../services/head.js").Page }} */
+  let { page } = $props();
 </script>
 
 <svelte:head>
-  <title>{fullTitle}</title>
-  <meta name="author" content={content.name} />
-  <meta name="description" content={description} />
-
-  <meta property="og:title" content={fullTitle} />
-  <meta property="og:description" content={description} />
-  <meta property="og:type" content={type} />
-  <meta property="og:url" content={origin + pathname} />
-  <meta property="og:image" content={image} />
-
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:creator" content={content.name} />
-  <meta name="twitter:title" content={fullTitle} />
-  <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={image} />
+  <title>{page.title}</title>
+  {#each headElements(page) as { tag, attributes, text } (JSON.stringify(attributes))}
+    {#if text}
+      <svelte:element this={tag} {...attributes}>{text}</svelte:element>
+    {:else}
+      <svelte:element this={tag} {...attributes} />
+    {/if}
+  {/each}
 </svelte:head>

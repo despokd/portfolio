@@ -2,12 +2,21 @@
   import content from "../content.json";
   import { _ } from "svelte-i18n";
   import { Grid } from "carbon-components-svelte";
+  import { localString } from "../services/i18n";
+  import { snippetsPage } from "../services/head.js";
   import Meta from "../components/meta.svelte";
   import SnippetList from "../components/snippetList.svelte";
   import Footer from "../sections/footer.svelte";
+
+  const page = $derived(
+    snippetsPage(content, $localString, {
+      title: $_("snippets.title"),
+      description: $_("snippets.description"),
+    })
+  );
 </script>
 
-<Meta title={$_("snippets.title")} />
+<Meta {page} />
 
 <Grid>
   <h1>{$_("snippets.title")}</h1>

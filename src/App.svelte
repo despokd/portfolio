@@ -2,16 +2,27 @@
   import "carbon-components-svelte/css/all.css";
   import content from "./content.json";
   import config from "./config.js";
-  import { setupI18n, isLocaleLoaded } from "./services/i18n";
+  import { locale, setupI18n, isLocaleLoaded } from "./services/i18n";
   import { Loading } from "carbon-components-svelte";
   import Header from "./sections/header.svelte";
   import { Router, Route } from "svelte-routing";
   import Home from "./pages/Home.svelte";
   import Snippets from "./pages/Snippets.svelte";
   import Snippet from "./pages/Snippet.svelte";
+  import NotFound from "./pages/NotFound.svelte";
 
   // load the default language once at startup
   setupI18n();
+
+  // the static copy of the page is only for clients without JavaScript; from
+  // here on the components provide the content and the <head> elements
+  document
+    .querySelectorAll("#static-page, head [data-static]")
+    .forEach((element) => element.remove());
+
+  $effect(() => {
+    document.documentElement.lang = $locale;
+  });
 
   // setup web manifest
   const dynamicManifest = {
@@ -53,6 +64,7 @@
           <Snippet slug={params.slug} />
         {/snippet}
       </Route>
+      <Route><NotFound /></Route>
     </main>
   {:else}
     <main><Loading /></main>
