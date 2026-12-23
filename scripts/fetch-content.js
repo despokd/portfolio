@@ -5,6 +5,7 @@
 //      DIRECTUS_TOKEN (optional; the public role can read the content).
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
+import { createImageDownloader } from "./download-images.js";
 import { renderMarkdown } from "./render-markdown.js";
 
 const BASE_URL = (
@@ -12,13 +13,15 @@ const BASE_URL = (
 ).replace(/\/$/, "");
 const TOKEN = process.env.DIRECTUS_TOKEN;
 const OUTPUT = new URL("../src/content.json", import.meta.url);
+const IMAGES = new URL("../public/assets/", import.meta.url);
 const LOCALES = ["de", "en"];
+const HEADERS = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
 
 /** GET a Directus items endpoint and return its `data`. */
 async function items(collection, query) {
   const url = `${BASE_URL}/items/${collection}?${new URLSearchParams(query)}`;
   const response = await fetch(url, {
-    headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {},
+    headers: HEADERS,
   });
   if (!response.ok) {
     throw new Error(`${url} → ${response.status} ${await response.text()}`);
@@ -64,7 +67,7 @@ function localizedList(translations, field, map) {
   );
 }
 
-async function fetchContent() {
+async function fetchContent(resolveImage) {
   const [me, experiences, links, skills, posts] = await Promise.all([
     items("me", { fields: "name,translations.*" }),
     items("experience", {
@@ -113,7 +116,7 @@ async function fetchContent() {
       name: localized(skill.translations, "name", skill.key),
       highlighted: skill.isHightlighted === true,
     })),
-    snippets: posts.map((post) => ({
+    snippets: await Promise.all(posts.map(async (post) => ({
       slug: post.slug,
       title: post.title.trim(),
       date: post.date_created.slice(0, 10),
@@ -121,13 +124,15 @@ async function fetchContent() {
         .map((tag) => tag.skill_key)
         .filter(Boolean)
         .map((skill) => localized(skill.translations, "name", skill.key)),
-      html: renderMarkdown(post.content),
-    })),
+      html: await renderMarkdown(post.content, resolveImage),
+    }))),
   };
 }
 
 try {
-  const content = await fetchContent();
+  const images = createImageDownloader({ baseUrl: BASE_URL, headers: HEADERS });
+  const content = await fetchContent(images.resolve);
+  await images.save(IMAGES);
   await writeFile(OUTPUT, JSON.stringify(content, null, 2) + "\n");
   console.log(`Fetched content from ${BASE_URL} → src/content.json`);
 } catch (error) {
