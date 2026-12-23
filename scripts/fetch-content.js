@@ -99,7 +99,7 @@ async function snippet(post, resolveImage) {
 }
 
 async function fetchContent(resolveImage) {
-  const [me, experiences, links, skills, posts] = await Promise.all([
+  const [me, experiences, links, skills, posts, global] = await Promise.all([
     items("me", { fields: "name,translations.*" }),
     items("experience", {
       fields: "type,start,end,place_url,translations.*",
@@ -117,6 +117,9 @@ async function fetchContent(resolveImage) {
       "filter[status][_eq]": "published",
       sort: "-date_created",
       limit: "-1",
+    }),
+    items("global", {
+      fields: "translations.languages_code,translations.imprint,translations.privacy_policy",
     }),
   ]);
 
@@ -153,6 +156,8 @@ async function fetchContent(resolveImage) {
       highlighted: skill.isHightlighted === true,
     })),
     snippets: await Promise.all(posts.map((post) => snippet(post, resolveImage))),
+    imprint: localized(global.translations, "imprint"),
+    privacyPolicy: localized(global.translations, "privacy_policy"),
   };
 }
 
