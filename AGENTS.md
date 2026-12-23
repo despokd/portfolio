@@ -34,7 +34,8 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 - `src/services/head.js` is the single source for titles, descriptions, Open Graph tags and JSON-LD, used by both that script and the app. It must stay free of browser APIs. `<Meta>` renders them in `<svelte:head>`.
 - The static copy (`#static-page` and `<head>` elements marked `data-static`) is hidden while JavaScript is available and removed when the app starts. A new page needs a page function in `head.js`, an entry in `build-pages.js` (both languages link to each other with `hreflang`) and a route in `App.svelte`.
 - `scripts/describe.js` derives a post's description from its prose; a paragraph `by [name](url)` counts as the credit for a source and ends up in `isBasedOn`.
-- The server must try `$uri.html` before its fallback, or crawlers get the home page for every snippet.
+- The server behind the proxy already serves `/snippets/x` from `snippets/x.html`; no proxy rule is needed. Unknown addresses get the home page with status 200.
+- Browsers and the proxy cache scripts and styles for hours, so `build-pages.js` adds a version per build to their addresses in the template (written with single quotes).
 
 ## Styling
 

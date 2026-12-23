@@ -17,7 +17,13 @@ import { LOCALES, localizedPath } from "../src/services/paths.js";
 const PUBLIC = new URL("../public/", import.meta.url);
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const template = await read("../src/index.html");
+// Browsers and the server's proxy cache scripts and styles for hours. A new
+// address per build keeps them from combining new pages with old files.
+const version = Date.now().toString(36);
+const template = (await read("../src/index.html")).replace(
+  /(?<=(?:href|src)=')\/[^'?]+\.(?:css|js)(?=')/g,
+  (path) => `${path}?v=${version}`
+);
 const content = JSON.parse(await read("../src/content.json"));
 const texts = Object.fromEntries(
   await Promise.all(
