@@ -15,23 +15,24 @@
   } from "carbon-components-svelte";
   import Translate from "carbon-icons-svelte/lib/Translate.svelte";
   import Printer from "carbon-icons-svelte/lib/Printer.svelte";
+  import { localHref } from "../services/i18n";
   import LocaleSwitcher from "../components/localSwitcher.svelte";
 
   let isSideNavOpen = $state(false);
   let isOpen = $state(false);
 
   const nav = $derived([
-    { title: $_("cv.title"), path: "/#cv" },
-    { title: $_("aboutMe.title"), path: "/#aboutMe" },
-    { title: $_("skills.title"), path: "/#skills" },
-    { title: $_("projects.title"), path: "/#projects" },
-    { title: $_("snippets.title"), path: "/snippets" },
+    { title: $_("cv.title"), path: localHref("/#cv") },
+    { title: $_("aboutMe.title"), path: localHref("/#aboutMe") },
+    { title: $_("skills.title"), path: localHref("/#skills") },
+    { title: $_("projects.title"), path: localHref("/#projects") },
+    { title: $_("snippets.title"), path: localHref("/snippets") },
   ]);
 </script>
 
 <Header
   persistentHamburgerMenu={true}
-  href="/"
+  href={localHref("/")}
   companyName={config.shortName}
   platformName={$_("app.title")}
   bind:isSideNavOpen

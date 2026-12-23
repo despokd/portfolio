@@ -3,6 +3,7 @@
   import { _ } from "svelte-i18n";
   import { Button, Grid } from "carbon-components-svelte";
   import ArrowRight from "carbon-icons-svelte/lib/ArrowRight.svelte";
+  import { localHref } from "../services/i18n";
   import Section from "../components/section.svelte";
   import SnippetList from "../components/snippetList.svelte";
 
@@ -13,7 +14,7 @@
   <Section id="snippets" title={$_("snippets.title")}>
     <Grid>
       <SnippetList snippets={latest} />
-      <Button href="/snippets" kind="tertiary" icon={ArrowRight}>
+      <Button href={localHref("/snippets")} kind="tertiary" icon={ArrowRight}>
         {$_("snippets.all")} ({content.snippets.length})
       </Button>
     </Grid>

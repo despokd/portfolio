@@ -13,6 +13,7 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 - Localized fields are `{ de, en }` objects (the script maps `de-DE`/`en-GB`, falling back to any present locale), read via `$localString`.
 - `src/config.js` holds what Directus lacks: short name, email, default language, RSS feed URL.
 - UI strings live in `public/lang/{en,de}.json`, fetched at runtime by `src/services/i18n.js`. Add a key to both files.
+- The address decides the language: German (`defaultLanguage`) has no prefix, English lives under `/en` (`src/services/paths.js`). Write internal links with `localHref("/snippets")`. Links load a new page, so the language never changes at runtime. Snippet posts are English in both versions.
 - `about` is HTML from a rich-text field, rendered with `{@html}`.
 
 ## Svelte
@@ -29,11 +30,12 @@ Portfolio with a one-page home and snippet pages: Svelte 5 + Carbon Components S
 
 ## SEO
 
-- `scripts/build-pages.js` runs after the content script and writes one HTML file per page (`public/index.html`, `snippets.html`, `snippets/<slug>.html`, `404.html`), `sitemap.xml` and `feed.xml`. All are gitignored; the template is `src/index.html`.
+- `scripts/build-pages.js` runs after the content script and writes one HTML file per page and language (`public/index.html`, `snippets.html`, `snippets/<slug>.html`, the same as `en.html` and `en/…`, and one `404.html`), `sitemap.xml` and `feed.xml`. All are gitignored; the template is `src/index.html`.
 - `src/services/head.js` is the single source for titles, descriptions, Open Graph tags and JSON-LD, used by both that script and the app. It must stay free of browser APIs. `<Meta>` renders them in `<svelte:head>`.
-- The static copy (`#static-page` and `<head>` elements marked `data-static`) is hidden while JavaScript is available and removed when the app starts. A new page needs a page function in `head.js`, an entry in `build-pages.js` and a route in `App.svelte`.
+- The static copy (`#static-page` and `<head>` elements marked `data-static`) is hidden while JavaScript is available and removed when the app starts. A new page needs a page function in `head.js`, an entry in `build-pages.js` (both languages link to each other with `hreflang`) and a route in `App.svelte`.
 - `scripts/describe.js` derives a post's description from its prose; a paragraph `by [name](url)` counts as the credit for a source and ends up in `isBasedOn`.
-- The server must try `$uri.html` before its fallback, or crawlers get the home page for every snippet.
+- The server behind the proxy already serves `/snippets/x` from `snippets/x.html`; no proxy rule is needed. Unknown addresses get the home page with status 200.
+- Browsers and the proxy cache scripts and styles for hours, so `build-pages.js` adds a version per build to their addresses in the template (written with single quotes).
 
 ## Styling
 

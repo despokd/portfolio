@@ -2,7 +2,7 @@
   import content from "../content.json";
   import { _ } from "svelte-i18n";
   import { Button, Grid } from "carbon-components-svelte";
-  import { localString } from "../services/i18n";
+  import { localHref, localString } from "../services/i18n";
   import { notFoundPage } from "../services/head.js";
   import Meta from "../components/meta.svelte";
   import Footer from "../sections/footer.svelte";
@@ -13,7 +13,7 @@
 <Grid>
   <h1>404</h1>
   <p>{$_("not_found.text")}</p>
-  <Button href="/" kind="tertiary">{$_("not_found.home")}</Button>
+  <Button href={localHref("/")} kind="tertiary">{$_("not_found.home")}</Button>
 </Grid>
 <Footer />
 

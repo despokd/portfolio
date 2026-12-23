@@ -3,7 +3,7 @@
   import { _ } from "svelte-i18n";
   import { Button, Grid, Row, Column } from "carbon-components-svelte";
   import ArrowLeft from "carbon-icons-svelte/lib/ArrowLeft.svelte";
-  import { localString } from "../services/i18n";
+  import { localHref, localString } from "../services/i18n";
   import { notFoundPage, snippetPage } from "../services/head.js";
   import Meta from "../components/meta.svelte";
   import SnippetMeta from "../components/snippetMeta.svelte";
@@ -15,7 +15,7 @@
   const snippet = $derived(content.snippets.find((s) => s.slug === slug));
   const page = $derived(
     snippet
-      ? snippetPage(content, snippet)
+      ? snippetPage(content, snippet, $localString)
       : notFoundPage(content, $localString, $_("snippets.not_found"))
   );
 </script>
@@ -26,7 +26,7 @@
   <Row>
     <Column sm={4} md={8} lg={12}>
       <div class="back hide-on-print">
-        <Button href="/snippets" kind="tertiary" size="small" icon={ArrowLeft}>
+        <Button href={localHref("/snippets")} kind="tertiary" size="small" icon={ArrowLeft}>
           {$_("snippets.all")}
         </Button>
       </div>

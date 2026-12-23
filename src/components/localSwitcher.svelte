@@ -1,38 +1,23 @@
 <script>
-  import { localString, setupI18n } from "../services/i18n";
-  import {
-    Form,
-    FormGroup,
-    RadioButtonGroup,
-    RadioButton,
-  } from "carbon-components-svelte";
+  import { HeaderPanelLinks, HeaderPanelLink } from "carbon-components-svelte";
+  import { pageLocale, pagePath } from "../services/i18n";
+  import { localizedPath } from "../services/paths.js";
 
-  let value = $state($localString);
-
-  // TODO improve this, by move this to i18n and bind to locals
-  const langs = [
-    { title: "English", value: "en" },
-    { title: "Deutsch", value: "de" },
+  const languages = [
+    { title: "Deutsch", locale: "de" },
+    { title: "English", locale: "en" },
   ];
-
-  /** @param {string} locale */
-  function switchLocale(locale) {
-    if (locale === value) return;
-    value = locale;
-    setupI18n({ withLocale: locale });
-  }
 </script>
 
-<Form style="padding: var(--cds-spacing-04);">
-  <FormGroup legendText="Select language">
-    <RadioButtonGroup
-      orientation="vertical"
-      name="select-language"
-      bind:selected={() => value, switchLocale}
+<HeaderPanelLinks>
+  {#each languages as { title, locale }}
+    <HeaderPanelLink
+      href={localizedPath(pagePath, locale)}
+      hreflang={locale}
+      lang={locale}
+      isSelected={locale === pageLocale}
     >
-      {#each langs as lang}
-        <RadioButton labelText={lang.title} value={lang.value} />
-      {/each}
-    </RadioButtonGroup>
-  </FormGroup>
-</Form>
+      {title}
+    </HeaderPanelLink>
+  {/each}
+</HeaderPanelLinks>

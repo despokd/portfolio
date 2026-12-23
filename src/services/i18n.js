@@ -1,42 +1,20 @@
 import { derived } from "svelte/store";
-import { addMessages, dictionary, init, locale, _, date, time, number } from "svelte-i18n";
-import config from "../config.js";
+import { addMessages, dictionary, init, locale, _ } from "svelte-i18n";
+import { localizedPath, parsePath } from "./paths.js";
 
-const MESSAGE_FILE_URL_TEMPLATE = "/lang/{locale}.json";
+// The address decides the language. Links load a new page, so it never
+// changes while the app is running.
+const { locale: pageLocale, path: pagePath } = parsePath(window.location.pathname);
 
-const STORAGE_KEY = "locale";
-const LOCALES = ["de", "en"];
+init({ fallbackLocale: pageLocale, initialLocale: pageLocale });
 
-// keep the chosen language across page loads within the browser session
-const storedLang = sessionStorage.getItem(STORAGE_KEY);
-const defaultLang = LOCALES.includes(storedLang)
-  ? storedLang
-  : config.defaultLanguage;
-let cachedLocale;
-
-init({ fallbackLocale: defaultLang });
-
-function setupI18n({ withLocale: _locale } = { withLocale: defaultLang }) {
-  const messagesFileUrl = MESSAGE_FILE_URL_TEMPLATE.replace(
-    "{locale}",
-    _locale
-  );
-
-  return fetch(messagesFileUrl)
-    .then((response) => response.json())
-    .then((messages) => {
-      addMessages(_locale, messages);
-
-      cachedLocale = _locale;
-
-      sessionStorage.setItem(STORAGE_KEY, _locale);
-      locale.set(_locale);
-    });
+async function setupI18n() {
+  const response = await fetch(`/lang/${pageLocale}.json`);
+  addMessages(pageLocale, await response.json());
 }
 
-function formatDate(date, options) {
-  return new Intl.DateTimeFormat(cachedLocale, options).format(new Date(date));
-}
+/** Link to a page in the current language. */
+const localHref = (path) => localizedPath(path, pageLocale);
 
 // init() sets the locale before its messages are fetched, so check for those
 const isLocaleLoaded = derived(
@@ -44,21 +22,6 @@ const isLocaleLoaded = derived(
   ([$locale, $dictionary]) => $locale in $dictionary
 );
 
-const localString = derived(locale, ($locale) => {
-  return $locale;
-});
+const localString = derived(locale, ($locale) => $locale);
 
-const dir = derived(locale, ($locale) => ($locale === "ar" ? "rtl" : "ltr"));
-
-export {
-  _,
-  locale,
-  localString,
-  dir,
-  setupI18n,
-  formatDate,
-  isLocaleLoaded,
-  date,
-  time,
-  number,
-};
+export { _, localHref, localString, pageLocale, pagePath, setupI18n, isLocaleLoaded };
