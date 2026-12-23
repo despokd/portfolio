@@ -1,7 +1,8 @@
 <script>
   import content from "../content.json";
   import { _ } from "svelte-i18n";
-  import { Grid, Row, Column } from "carbon-components-svelte";
+  import { Button, Grid, Row, Column } from "carbon-components-svelte";
+  import ArrowLeft from "carbon-icons-svelte/lib/ArrowLeft.svelte";
   import Meta from "../components/meta.svelte";
   import SnippetMeta from "../components/snippetMeta.svelte";
   import Footer from "../sections/footer.svelte";
@@ -17,9 +18,11 @@
 <Grid>
   <Row>
     <Column sm={4} md={8} lg={12}>
-      <p class="back hide-on-print">
-        <a href="/snippets">← {$_("snippets.all")}</a>
-      </p>
+      <div class="back hide-on-print">
+        <Button href="/snippets" kind="tertiary" size="small" icon={ArrowLeft}>
+          {$_("snippets.all")}
+        </Button>
+      </div>
       {#if snippet}
         <article lang="en">
           <h1>{snippet.title}</h1>
@@ -37,7 +40,14 @@
 
 <style>
   .back {
-    margin: var(--cds-spacing-06) 0 var(--cds-spacing-04);
+    margin: var(--cds-spacing-06) 0;
+  }
+  /* Carbon puts button icons last; a back arrow belongs in front */
+  .back :global(.bx--btn) {
+    padding-inline: 3rem 1rem;
+  }
+  .back :global(.bx--btn__icon) {
+    inset-inline: 1rem auto;
   }
 
   h1 {
