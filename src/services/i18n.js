@@ -1,11 +1,13 @@
 import { derived } from "svelte/store";
-import { dictionary, locale, _, date, time, number } from "svelte-i18n";
-import data from "../data.json";
+import { addMessages, init, locale, _, date, time, number } from "svelte-i18n";
+import config from "../config.js";
 
 const MESSAGE_FILE_URL_TEMPLATE = "./lang/{locale}.json";
 
-let defaultLang = data.defaultLanguage ? data.defaultLanguage : "en";
+const defaultLang = config.defaultLanguage;
 let cachedLocale;
+
+init({ fallbackLocale: defaultLang });
 
 function setupI18n({ withLocale: _locale } = { withLocale: defaultLang }) {
   const messagesFileUrl = MESSAGE_FILE_URL_TEMPLATE.replace(
@@ -16,7 +18,7 @@ function setupI18n({ withLocale: _locale } = { withLocale: defaultLang }) {
   return fetch(messagesFileUrl)
     .then((response) => response.json())
     .then((messages) => {
-      dictionary.set({ [_locale]: messages });
+      addMessages(_locale, messages);
 
       cachedLocale = _locale;
 

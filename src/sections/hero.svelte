@@ -1,35 +1,31 @@
 <script>
-  import data from "../data.json";
+  import content from "../content.json";
   import { _ } from "svelte-i18n";
   import { localString } from "../services/i18n";
   import { Grid, Row, Column } from "carbon-components-svelte";
   import Section from "../components/section.svelte";
   import Socials from "../components/socials.svelte";
 
-  let isMobile = window.innerWidth <= 671;
-  $: about = data.about[$localString] ? data.about[$localString] : "";
-  $: about_short = data.about_short[$localString]
-    ? data.about_short[$localString]
-    : "";
+  const about = $derived(content.about[$localString] ?? "");
 </script>
 
 <Section id={$_("hero.title")}>
   <Grid>
     <Row>
       <Column sm={4} md={0}>
-        <img class="portrait" src="img/profile.jpg" alt={data.name} />
+        <img class="portrait" src="img/profile.jpg" alt={content.name} />
       </Column>
       <Column class="align-center" padding md={6} lg={10}>
-        <h1>{data.name}</h1>
-        <h2 class="slogan">{data.slogan}</h2>
-        <p class="description">{isMobile ? about_short : about}</p>
+        <h1>{content.name}</h1>
+        <h2 class="slogan">{content.slogan[$localString]}</h2>
+        <div class="description rich-text">{@html about}</div>
         <Socials cta />
       </Column>
       <Column sm={0} md={2} lg={{ span: 4, offset: 2 }}>
         <img
           class="portrait img-responsive"
           src="img/portrait.jpg"
-          alt={data.name}
+          alt={content.name}
         />
       </Column>
     </Row>
@@ -38,7 +34,7 @@
 
 <style>
   .portrait {
-    box-shadow: 8px 10px 0px 0px var(--cds-interactive-01);
+    box-shadow: 8px 10px 0px 0px var(--cds-interactive);
   }
   .slogan {
     margin-bottom: var(--cds-spacing-04);

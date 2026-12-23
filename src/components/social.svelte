@@ -1,41 +1,39 @@
 <script>
   import { Button } from "carbon-components-svelte";
-  import Link20 from "carbon-icons-svelte/lib/Link20";
-  import LogoXing20 from "carbon-icons-svelte/lib/LogoXing20";
-  import LogoLinkedin20 from "carbon-icons-svelte/lib/LogoLinkedin20";
-  import LogoGithub20 from "carbon-icons-svelte/lib/LogoGithub20";
-  import Fork20 from "carbon-icons-svelte/lib/Fork20";
+  import Link from "carbon-icons-svelte/lib/Link.svelte";
+  import LogoXing from "carbon-icons-svelte/lib/LogoXing.svelte";
+  import LogoLinkedin from "carbon-icons-svelte/lib/LogoLinkedin.svelte";
+  import LogoGithub from "carbon-icons-svelte/lib/LogoGithub.svelte";
+  import Fork from "carbon-icons-svelte/lib/Fork.svelte";
+  import LogoMastodon from "carbon-icons-svelte/lib/LogoMastodon.svelte";
+  import Code from "carbon-icons-svelte/lib/Code.svelte";
+  import Cafe from "carbon-icons-svelte/lib/Cafe.svelte";
+  import Map from "carbon-icons-svelte/lib/Map.svelte";
+  import Blog from "carbon-icons-svelte/lib/Blog.svelte";
 
-  export let social = "custom";
-  export let small = false;
+  /** @type {{ social: { name: string, url: string }, small?: boolean }} */
+  let { social, small = false } = $props();
 
-  let size = small ? "small" : null;
-  let desc = social.name;
-  let icon;
+  const icons = {
+    Xing: LogoXing,
+    LinkedIn: LogoLinkedin,
+    GitHub: LogoGithub,
+    GitLab: Fork,
+    Mastodon: LogoMastodon,
+    CodePen: Code,
+    buymeacoffee: Cafe,
+    OpenStreetMap: Map,
+    "tequilian.de": Blog,
+  };
 
-  switch (social.name) {
-    case "Xing":
-      icon = LogoXing20;
-      break;
-    case "LinkedIn":
-      icon = LogoLinkedin20;
-      break;
-    case "GitHub":
-      icon = LogoGithub20;
-      break;
-    case "GitLab":
-      icon = Fork20;
-      break;
-    default:
-      icon = Link20;
-  }
+  const icon = $derived(icons[social.name] ?? Link);
 </script>
 
 <Button
   href={social.url}
   target="_blank"
   kind="tertiary"
-  {size}
+  size={small ? "small" : undefined}
   {icon}
-  iconDescription={desc}
+  iconDescription={social.name}
 />

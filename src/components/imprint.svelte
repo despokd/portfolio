@@ -1,15 +1,14 @@
-<svelte:options immutable={true} />
-
 <script>
-  import data from "../data.json";
+  import content from "../content.json";
+  import config from "../config.js";
   import { _ } from "svelte-i18n";
   import { Button, Modal } from "carbon-components-svelte";
   import { localString } from "../services/i18n";
 
-  let open = false;
+  let open = $state(false);
 </script>
 
-<Button size="small" kind="tertiary" on:click={() => (open = true)}>
+<Button size="small" kind="tertiary" onclick={() => (open = true)}>
   {$_("imprint.title")}
 </Button>
 
@@ -17,16 +16,14 @@
   passiveModal
   bind:open
   modalHeading={$_("imprint.title")}
-  on:open
-  on:close
 >
   {#if $localString == "de"}
     <h2>Angaben gemäß &sect; 5 deutsches Telemediengesetz</h2>
-    <p>{data.name}<br />Privatperson</p>
+    <p>{content.name}<br />Privatperson</p>
     <h3>Kontakt</h3>
     <dl>
       <dt>E-Mail:</dt>
-      <dd>{data.contact.email}</dd>
+      <dd>{config.email}</dd>
     </dl>
     <h3>Haftung für Inhalte</h3>
     <p>
@@ -79,11 +76,11 @@
     </p>
   {:else}
     <h2>Information according to &sect; 5 German Telemedia Act</h2>
-    <p>{data.name}<br />Private individual</p>
+    <p>{content.name}<br />Private individual</p>
     <h3>Contact</h3>
     <dl>
       <dt>E-mail:</dt>
-      <dd>{data.contact.email}</dd>
+      <dd>{config.email}</dd>
     </dl>
     <h3>Liability for contents</h3>
     <p>

@@ -156,6 +156,12 @@ section {
   align-self: center;
 }
 
+/* rich text from Directus, which may arrive without <p> wrappers */
+.rich-text {
+  font-size: var(--cds-body-01-font-size);
+  line-height: var(--cds-body-01-line-height);
+}
+
 .img-responsive {
   width: 100%;
 }
@@ -169,15 +175,18 @@ section {
 }
 
 /* tiles */
+.bx--tile.tile--light {
+  background-color: var(--cds-layer-02);
+}
 a > .bx--tile {
-  color: var(--cds-text-01);
+  color: var(--cds-text-primary);
   text-decoration: none;
   outline-width: 0;
   transition: 0.1s ease-in;
 }
 a:hover > .bx--tile,
 a:focus > .bx--tile {
-  outline: 1px solid var(--cds-interactive-01);
+  outline: 1px solid var(--cds-interactive);
   transform: scale(1.05);
   z-index: 1;
 }
@@ -196,26 +205,10 @@ a:focus > .bx--tile {
   transform: scale(1.007);
 }
 
-/* condensed adjustments */
-.skills-wrapper .bx--grid {
-  padding: 0 2rem;
-}
-
-@media (min-width: 672px) {
-  .skills-wrapper .bx--grid {
-    padding: 0 3rem;
-  }
-}
-@media (min-width: 1584px) {
-  .skills-wrapper .bx--grid {
-    padding: 0 3.5rem;
-  }
-}
-
 .bx--modal-container {
   text-align: left;
 }
 
 #hero {
-  background: var(--cds-ui-01);
+  background: var(--cds-layer-01);
 }

@@ -11,10 +11,13 @@
     },
     "skills": {
         "title": "Skills",
-        "other": "Other"
+        "other": "Other",
+        "highlighted": "Focus"
     },
     "cv": {
-        "title": "CV"
+        "title": "CV",
+        "job": "Practice",
+        "education": "Education"
     },
     "hero": {
         "title": "Hero"

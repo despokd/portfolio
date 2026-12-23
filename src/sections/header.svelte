@@ -1,5 +1,5 @@
 <script>
-  import data from "../data.json";
+  import config from "../config.js";
   import { _ } from "svelte-i18n";
   import {
     Header,
@@ -13,30 +13,30 @@
     SideNavLink,
     SkipToContent,
   } from "carbon-components-svelte";
-  import Translate20 from "carbon-icons-svelte/lib/Translate20";
-  import Printer20 from "carbon-icons-svelte/lib/Printer20";
+  import Translate from "carbon-icons-svelte/lib/Translate.svelte";
+  import Printer from "carbon-icons-svelte/lib/Printer.svelte";
   import LocaleSwitcher from "../components/localSwitcher.svelte";
 
-  let isSideNavOpen = false;
-  let isOpen = false;
+  let isSideNavOpen = $state(false);
+  let isOpen = $state(false);
 
-  $: nav = [
+  const nav = $derived([
     { title: $_("cv.title"), path: "/#cv" },
     { title: $_("aboutMe.title"), path: "/#aboutMe" },
     { title: $_("skills.title"), path: "/#skills" },
     { title: $_("projects.title"), path: "/#projects" },
-  ];
+  ]);
 </script>
 
 <Header
   persistentHamburgerMenu={true}
-  company={data.short_name}
+  companyName={config.shortName}
   platformName={$_("app.title")}
   bind:isSideNavOpen
 >
-  <div slot="skip-to-content">
+  {#snippet skipToContent()}
     <SkipToContent />
-  </div>
+  {/snippet}
 
   <HeaderNav>
     {#each nav as navItem}
@@ -45,11 +45,11 @@
   </HeaderNav>
   <HeaderUtilities>
     <HeaderGlobalAction
-      icon={Printer20}
+      icon={Printer}
       aria-label="Print"
-      on:click={() => window.print()}
+      onclick={() => window.print()}
     />
-    <HeaderAction icon={Translate20} bind:isOpen aria-label="Language">
+    <HeaderAction icon={Translate} bind:isOpen aria-label="Language">
       <LocaleSwitcher />
     </HeaderAction>
   </HeaderUtilities>

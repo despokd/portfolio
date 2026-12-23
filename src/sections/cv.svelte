@@ -1,54 +1,34 @@
 <script>
-  import data from "../data.json";
+  import content from "../content.json";
   import { _ } from "svelte-i18n";
-  import { localString } from "../services/i18n";
   import { Grid, Row, Column } from "carbon-components-svelte";
   import Section from "../components/section.svelte";
   import Employment from "../components/employment.svelte";
 
-  let orderedByDate = data.cv;
-  orderedByDate.sort((a, b) =>
-    new Date(a.from) < new Date(b.from)
-      ? 1
-      : new Date(a.from) === new Date(b.from)
-      ? a.institution > b.institution
-        ? 1
-        : -1
-      : -1
+  // newest first; same start date → alphabetical by institution
+  const orderedByDate = [...content.cv].sort(
+    (a, b) =>
+      new Date(b.from) - new Date(a.from) ||
+      a.institution.en.localeCompare(b.institution.en)
   );
 
-  /* 
-    order by category
-    add employments without category to default
-  */
-  let orderedByCategory = {
-    default: {},
-    ...data.cvCategories,
-  };
-  Object.entries(orderedByCategory).forEach((cat) => {
-    cat[1].employments = [];
-  });
-  Object.entries(orderedByDate).forEach((employment) => {
-    let val = employment[1];
-    let category = val.category ? val.category : "default";
-    orderedByCategory[category].employments.push(val);
-  });
+  // Directus experience types, in display order
+  const categories = ["job", "education"]
+    .map((type) => ({
+      type,
+      employments: orderedByDate.filter((employment) => employment.type === type),
+    }))
+    .filter((category) => category.employments.length > 0);
 </script>
 
 <Section id="cv" title={$_("cv.title")}>
   <Grid>
     <Row>
-      {#each Object.entries(orderedByCategory) as category, key}
-        {#if category[0] !== "default"}
-          <Column sm={4}>
-            <h3 class={"name-" + key}>
-              {category[1].name[$localString]
-                ? category[1].name[$localString]
-                : ""}
-            </h3>
-          </Column>
-        {/if}
-        {#each category[1].employments as employment}
+      {#each categories as category, index}
+        <Column sm={4}>
+          <h3 class={{ first: index === 0 }}>{$_(`cv.${category.type}`)}</h3>
+        </Column>
+        {#each category.employments as employment}
           <Employment {employment} />
         {/each}
       {/each}
@@ -61,7 +41,7 @@
     margin-top: var(--cds-spacing-06);
     margin-bottom: var(--cds-spacing-04);
   }
-  .name-1 {
+  .first {
     margin-top: 0;
   }
 </style>

@@ -1,15 +1,15 @@
 <script>
-  import data from "../data.json";
+  import config from "../config.js";
   import { _ } from "svelte-i18n";
   import { Button } from "carbon-components-svelte";
-  import Email20 from "carbon-icons-svelte/lib/Email20";
+  import Email from "carbon-icons-svelte/lib/Email.svelte";
 
-  export let small = false;
-
-  let size = null;
-  if (small) size = "small";
+  let { small = false } = $props();
 </script>
 
-<Button class="cta" {size} href="mailto:{data.contact.email}" icon={Email20}
-  >{$_("socials.contact_me")}</Button
+<Button
+  class="cta"
+  size={small ? "small" : undefined}
+  href="mailto:{config.email}"
+  icon={Email}>{$_("socials.contact_me")}</Button
 >
