@@ -102,6 +102,10 @@ function homeBody(locale) {
       return `${escape(job.title[locale])}, ${escape(job.institution[locale])} (${period})`;
     });
 
+  const projects = content.projects.map(({ name, description, url, year }) =>
+    [link(url, name[locale]), year, escape(description[locale])].filter(Boolean).join(" ")
+  );
+
   return `<h1>${escape(content.name)}</h1>
 <p>${escape(content.slogan[locale])}</p>
 ${content.about[locale]}
@@ -109,6 +113,8 @@ ${content.about[locale]}
 ${list(jobs)}
 <h2>${escape(text.skills.title)}</h2>
 ${list(content.skills.map((skill) => escape(skill.name[locale])))}
+<h2>${escape(text.projects.title)}</h2>
+${list(projects)}
 <h2>${escape(text.snippets.title)}</h2>
 ${snippetList(content.snippets.slice(0, 4), locale)}
 <p>${link(localizedPath("/snippets", locale), text.snippets.all)}</p>

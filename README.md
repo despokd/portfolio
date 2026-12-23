@@ -9,7 +9,7 @@
 - Multilingual
 - [Carbon Design System](https://www.carbondesignsystem.com/)
 - Sections for skills + cv + about + attributes
-- Section projects based on your blog RSS
+- Section projects, managed in Directus
 - Print optimized for CV
 
 ## Personalization

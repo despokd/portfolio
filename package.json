@@ -17,7 +17,6 @@
     "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-terser": "^1.1.0",
-    "axios": "^1.23.0",
     "carbon-components-svelte": "^0.114.14",
     "carbon-icons-svelte": "^13.18.2",
     "dateformat": "^5.0.5",
