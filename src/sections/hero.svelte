@@ -6,9 +6,7 @@
   import Section from "../components/section.svelte";
   import Socials from "../components/socials.svelte";
 
-  const isMobile = window.innerWidth <= 671;
   const about = $derived(content.about[$localString] ?? "");
-  const about_short = $derived(content.about_short[$localString] ?? "");
 </script>
 
 <Section id={$_("hero.title")}>
@@ -20,9 +18,7 @@
       <Column class="align-center" padding md={6} lg={10}>
         <h1>{content.name}</h1>
         <h2 class="slogan">{content.slogan[$localString]}</h2>
-        <div class="description rich-text">
-          {#if isMobile}<p>{about_short}</p>{:else}{@html about}{/if}
-        </div>
+        <div class="description rich-text">{@html about}</div>
         <Socials cta />
       </Column>
       <Column sm={0} md={2} lg={{ span: 4, offset: 2 }}>

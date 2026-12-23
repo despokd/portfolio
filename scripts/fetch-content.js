@@ -82,7 +82,6 @@ async function fetchContent() {
     name: me.name,
     slogan: localized(me.translations, "slogan"),
     about: localized(me.translations, "description"),
-    about_short: localized(me.translations, "description_short"),
     aboutMe: {
       languages: localizedList(me.translations, "languages", (get) => ({
         name: get("name"),

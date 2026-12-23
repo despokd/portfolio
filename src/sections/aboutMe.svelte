@@ -4,19 +4,10 @@
   import { localString } from "../services/i18n";
   import { Tile, Grid, Row, Column } from "carbon-components-svelte";
   import Section from "../components/section.svelte";
-
-  const isMobile = window.innerWidth <= 671;
-  const about = $derived(content.about[$localString] ?? "");
-  const about_short = $derived(content.about_short[$localString] ?? "");
 </script>
 
 <Section id="aboutMe" title={$_("aboutMe.title")}>
   <Grid>
-    <Row>
-      <Column sm={4} class="about">
-        {#if isMobile}<div class="rich-text">{@html about}</div>{:else}<p>{about_short}</p>{/if}
-      </Column>
-    </Row>
     <Row>
       <Column sm={4} class="about">
         <h3>{$_("aboutMe.attributes")}</h3>

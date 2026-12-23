@@ -27,9 +27,11 @@
       <Row class={group.highlighted ? undefined : "hide-on-print"}>
         <Column sm={4}>
           <h3 class={{ first: index === 0 }}>{$_(`skills.${group.key}`)}</h3>
-          {#each group.skills as skill}
-            <Tag type={group.highlighted ? "blue" : "cool-gray"}>{skill}</Tag>
-          {/each}
+          <div class="tags">
+            {#each group.skills as skill}
+              <Tag type={group.highlighted ? "blue" : "cool-gray"}>{skill}</Tag>
+            {/each}
+          </div>
         </Column>
       </Row>
     {/each}
@@ -43,5 +45,14 @@
   }
   .first {
     margin-top: 0;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cds-spacing-03);
+  }
+  .tags :global(.bx--tag) {
+    margin: 0;
   }
 </style>
