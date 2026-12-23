@@ -2,7 +2,8 @@
 // which the app imports at build time. Runs before `npm run build` / `dev`.
 //
 // Env: DIRECTUS_URL (default https://directus.kdomaratius.de),
-//      DIRECTUS_TOKEN (optional; the public role can read the content).
+//      DIRECTUS_TOKEN (user who can read files; the public role can read the
+//      content but not the images that posts link to).
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { createImageDownloader } from "./download-images.js";
@@ -82,7 +83,7 @@ async function fetchContent(resolveImage) {
     }),
     items("post", {
       fields:
-        "slug,title,date_created,content,tags.skill_key.key,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
+        "slug,title,date_created,content,tags.skill_key.key,tags.skill_key.isHightlighted,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
       "filter[status][_eq]": "published",
       sort: "-date_created",
       limit: "-1",
@@ -123,7 +124,10 @@ async function fetchContent(resolveImage) {
       tags: post.tags
         .map((tag) => tag.skill_key)
         .filter(Boolean)
-        .map((skill) => localized(skill.translations, "name", skill.key)),
+        .map((skill) => ({
+          name: localized(skill.translations, "name", skill.key),
+          highlighted: skill.isHightlighted === true,
+        })),
       html: await renderMarkdown(post.content, resolveImage),
     }))),
   };
