@@ -9,6 +9,7 @@
   import Home from "./pages/Home.svelte";
   import Snippets from "./pages/Snippets.svelte";
   import Snippet from "./pages/Snippet.svelte";
+  import Links from "./pages/Links.svelte";
   import NotFound from "./pages/NotFound.svelte";
 
   setupI18n();
@@ -62,6 +63,7 @@
           <Snippet slug={params.slug} />
         {/snippet}
       </Route>
+      <Route path="/links"><Links /></Route>
       <Route><NotFound /></Route>
     </main>
   {:else}

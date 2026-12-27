@@ -1,37 +1,17 @@
 // Fetches the site content from Directus and writes it to src/content.json,
 // which the app imports at build time. Runs before `npm run build` / `dev`.
-//
-// Env: DIRECTUS_URL (default https://directus.kdomaratius.de),
-//      DIRECTUS_TOKEN (user who can read files; the public role can read the
-//      content but not the images that posts link to).
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { describePost, describeText, sources } from "./describe.js";
+import { BASE_URL, HEADERS, items } from "./directus.js";
 import { createImageDownloader } from "./download-images.js";
 import { renderMarkdown } from "./render-markdown.js";
 
-const BASE_URL = (
-  process.env.DIRECTUS_URL ?? "https://directus.kdomaratius.de"
-).replace(/\/$/, "");
-const TOKEN = process.env.DIRECTUS_TOKEN;
 const OUTPUT = new URL("../src/content.json", import.meta.url);
 const IMAGES = new URL("../public/assets/", import.meta.url);
 const LOCALES = ["de", "en"];
 // all older posts were imported on this day, so it says nothing about changes
 const IMPORT_DATE = "2023-11-12";
-const HEADERS = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
-
-/** GET a Directus items endpoint and return its `data`. */
-async function items(collection, query) {
-  const url = `${BASE_URL}/items/${collection}?${new URLSearchParams(query)}`;
-  const response = await fetch(url, {
-    headers: HEADERS,
-  });
-  if (!response.ok) {
-    throw new Error(`${url} → ${response.status} ${await response.text()}`);
-  }
-  return (await response.json()).data;
-}
 
 /** "de-DE" → "de" */
 const locale = (code) => code.split("-")[0];

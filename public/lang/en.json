@@ -12,6 +12,10 @@
         "not_found": "This snippet does not exist.",
         "description": "Short guides and code examples for CSS, WordPress, JavaScript, Svelte and more."
     },
+    "links": {
+        "title": "Links",
+        "description": "Useful sites for web development and design: images, fonts, colours and tools."
+    },
     "not_found": {
         "text": "This page does not exist.",
         "home": "Go to the home page"
