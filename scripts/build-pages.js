@@ -97,6 +97,7 @@ const snippetList = (snippets, locale) =>
 
 function homeBody(locale) {
   const text = texts[locale];
+  const favorites = links.filter((link) => link.favorite);
   const month = (date) => date.slice(0, 7);
   const jobs = [...content.cv]
     .sort((a, b) => b.from.localeCompare(a.from))
@@ -121,6 +122,8 @@ ${list(projects)}
 <h2>${escape(text.snippets.title)}</h2>
 ${snippetList(content.snippets.slice(0, 4), locale)}
 <p>${link(localizedPath("/snippets", locale), text.snippets.all)}</p>
+${favorites.length > 0 ? `<h2>${escape(text.links.favorites)}</h2>\n${linkList(favorites)}` : ""}
+<p>${link(localizedPath("/links", locale), text.links.all)}</p>
 <h2>Links</h2>
 ${list(content.socials.map(({ name, url }) => link(url, name)))}`;
 }
@@ -132,7 +135,7 @@ ${list(snippet.tags.map((tag) => escape(tag.name.en)))}
 ${snippet.html}
 </article>`;
 
-const linkList = () =>
+const linkList = (links) =>
   list(
     links.map(({ url, note, title, description }) =>
       [note && `${escape(note)}:`, link(url, title), escape(description)].filter(Boolean).join(" ")
@@ -212,7 +215,7 @@ for (const locale of LOCALES) {
   );
   add(
     linksPage(content, links, locale, text.links),
-    `<h1>${escape(text.links.title)}</h1>\n${linkList()}`
+    `<h1>${escape(text.links.title)}</h1>\n${linkList(links)}`
   );
   for (const snippet of content.snippets) {
     add(snippetPage(content, snippet, locale), snippetBody(snippet, locale));

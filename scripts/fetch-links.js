@@ -11,9 +11,17 @@ const OUTPUT = new URL("../src/link-previews.json", import.meta.url);
 const IMAGES = new URL("../public/link-previews/", import.meta.url);
 
 /** A site that is down must not break the build: its host name is the title. */
-async function preview({ url, note }) {
+async function preview({ url, note, favorite }) {
   const hostname = new URL(url).hostname.replace(/^www\./, "");
-  const fallback = { url, note: note || null, hostname, title: hostname, description: "", image: null };
+  const fallback = {
+    url,
+    note: note || null,
+    favorite: favorite === true,
+    hostname,
+    title: hostname,
+    description: "",
+    image: null,
+  };
   try {
     const { title, description, image } = await fetchLinkMetadata(url);
     return {
@@ -30,7 +38,7 @@ async function preview({ url, note }) {
 
 async function fetchPreviews() {
   const bookmarks = await items("bookmarks", {
-    fields: "url,note",
+    fields: "url,note,favorite",
     "filter[status][_eq]": "published",
     sort: "sort",
     limit: "-1",
@@ -51,12 +59,8 @@ async function save(previews) {
       .filter(({ image }) => image)
       .map(({ image }) => writeFile(new URL(image.name, IMAGES), image.data))
   );
-  const output = previews.map(({ url, note, hostname, title, description, image }) => ({
-    url,
-    note,
-    hostname,
-    title,
-    description,
+  const output = previews.map(({ image, failed, ...link }) => ({
+    ...link,
     image: image && `/link-previews/${image.name}`,
   }));
   await writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
