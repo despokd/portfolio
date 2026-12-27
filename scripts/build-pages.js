@@ -2,12 +2,13 @@
 // so crawlers and link previews that run no JavaScript see the content.
 // The app replaces the static copy as soon as it starts (src/App.svelte).
 //
-// Runs after scripts/fetch-content.js, before `npm run build` / `dev`.
+// Runs after scripts/fetch-content.js and scripts/fetch-links.js, before `npm run build` / `dev`.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import config from "../src/config.js";
 import {
   headElements,
   homePage,
+  linksPage,
   notFoundPage,
   snippetPage,
   snippetsPage,
@@ -25,6 +26,7 @@ const template = (await read("../src/index.html")).replace(
   (path) => `${path}?v=${version}`
 );
 const content = JSON.parse(await read("../src/content.json"));
+const links = JSON.parse(await read("../src/link-previews.json"));
 const texts = Object.fromEntries(
   await Promise.all(
     LOCALES.map(async (l) => [l, JSON.parse(await read(`../public/lang/${l}.json`))])
@@ -74,6 +76,7 @@ function renderPage(page, body) {
 <header><nav>${[
         link(localizedPath("/", locale), content.name),
         link(localizedPath("/snippets", locale), texts[locale].snippets.title),
+        link(localizedPath("/links", locale), texts[locale].links.title),
         ...languages,
       ].join(" ")}</nav></header>
 <main>
@@ -129,12 +132,20 @@ ${list(snippet.tags.map((tag) => escape(tag.name.en)))}
 ${snippet.html}
 </article>`;
 
+const linkList = () =>
+  list(
+    links.map(({ url, note, title, description }) =>
+      [note && `${escape(note)}:`, link(url, title), escape(description)].filter(Boolean).join(" ")
+    )
+  );
+
 function sitemap() {
   const changed = (snippet) => snippet.modified ?? snippet.date;
   const latest = content.snippets.map(changed).sort().at(-1);
   const urls = [
     { path: "/" },
     { path: "/snippets", date: latest },
+    { path: "/links" },
     ...content.snippets.map((snippet) => ({
       path: `/snippets/${snippet.slug}`,
       date: changed(snippet),
@@ -198,6 +209,10 @@ for (const locale of LOCALES) {
   add(
     snippetsPage(content, locale, text.snippets),
     `<h1>${escape(text.snippets.title)}</h1>\n${snippetList(content.snippets, locale)}`
+  );
+  add(
+    linksPage(content, links, locale, text.links),
+    `<h1>${escape(text.links.title)}</h1>\n${linkList()}`
   );
   for (const snippet of content.snippets) {
     add(snippetPage(content, snippet, locale), snippetBody(snippet, locale));

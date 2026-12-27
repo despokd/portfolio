@@ -27,6 +27,7 @@
     { title: $_("skills.title"), path: localHref("/#skills") },
     { title: $_("projects.title"), path: localHref("/#projects") },
     { title: $_("snippets.title"), path: localHref("/snippets") },
+    { title: $_("links.title"), path: localHref("/links") },
   ]);
 </script>
 

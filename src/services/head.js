@@ -90,6 +90,34 @@ export function snippetsPage(content, locale, { title, description }) {
 }
 
 /**
+ * @param {{ title: string, url: string }[]} links from src/link-previews.json
+ * @param {{ title: string, description: string }} texts translated texts
+ * @returns {Page}
+ */
+export function linksPage(content, links, locale, { title, description }) {
+  return {
+    title: `${title} – ${content.name}`,
+    description,
+    author: content.name,
+    locale,
+    path: "/links",
+    jsonLd: [
+      {
+        "@type": "ItemList",
+        name: title,
+        numberOfItems: links.length,
+        itemListElement: links.map((link, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: link.title,
+          url: link.url,
+        })),
+      },
+    ],
+  };
+}
+
+/**
  * The posts are written in English; the locale is that of the page around them.
  * @returns {Page}
  */

@@ -12,6 +12,10 @@
     "not_found": "Dieses Snippet gibt es nicht.",
     "description": "Kurze Anleitungen und Codebeispiele zu CSS, WordPress, JavaScript, Svelte und mehr."
   },
+  "links": {
+    "title": "Links",
+    "description": "Nützliche Seiten für Webentwicklung und Design: Bilder, Schriften, Farben und Werkzeuge."
+  },
   "not_found": {
     "text": "Diese Seite gibt es nicht.",
     "home": "Zur Startseite"
