@@ -99,26 +99,22 @@ async function fetchContent(resolveImage) {
     items("experience", {
       fields: "type,start,end,place_url,translations.*",
       "filter[status][_eq]": "published",
-      limit: "-1",
     }),
-    items("Links", { fields: "name,url", sort: "sort", limit: "-1" }),
+    items("Links", { fields: "name,url", sort: "sort" }),
     items("skill", {
       fields: "key,isHightlighted,translations.languages_code,translations.name",
-      limit: "-1",
     }),
     items("project", {
       fields:
         "url,year,sort,translations.languages_code,translations.name,translations.description,skills.skill_key.key,skills.skill_key.isHightlighted,skills.skill_key.translations.languages_code,skills.skill_key.translations.name",
       "filter[status][_eq]": "published",
       "filter[url][_nnull]": "true",
-      limit: "-1",
     }),
     items("post", {
       fields:
         "slug,title,date_created,date_updated,content,tags.skill_key.key,tags.skill_key.isHightlighted,tags.skill_key.translations.languages_code,tags.skill_key.translations.name",
       "filter[status][_eq]": "published",
       sort: "-date_created",
-      limit: "-1",
     }),
     items("global", {
       fields: "translations.languages_code,translations.imprint,translations.privacy_policy",

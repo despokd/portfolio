@@ -10,9 +10,15 @@ export const BASE_URL = (
 const TOKEN = process.env.DIRECTUS_TOKEN;
 export const HEADERS = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
 
-/** GET a Directus items endpoint and return its `data`. */
+// Directus caches responses for 5 minutes and ignores `Cache-Control: no-store`,
+// so a deploy right after an edit would get the old content. It caches per
+// query, and drops unknown parameters from it. A limit that is new in every
+// build and far above any item count therefore returns all items, uncached.
+const LIMIT = String(Math.floor(Date.now() / 1000));
+
+/** GET all items of a Directus collection (or a singleton), never from its cache. */
 export async function items(collection, query) {
-  const url = `${BASE_URL}/items/${collection}?${new URLSearchParams(query)}`;
+  const url = `${BASE_URL}/items/${collection}?${new URLSearchParams({ ...query, limit: LIMIT })}`;
   const response = await fetch(url, {
     headers: HEADERS,
   });

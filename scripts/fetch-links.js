@@ -41,7 +41,6 @@ async function fetchPreviews() {
     fields: "url,note,favorite",
     "filter[status][_eq]": "published",
     sort: "sort",
-    limit: "-1",
   });
   const previews = await Promise.all(bookmarks.map(preview));
   if (previews.length > 0 && previews.every(({ failed }) => failed)) {
