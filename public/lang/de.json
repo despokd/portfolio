@@ -14,6 +14,8 @@
   },
   "links": {
     "title": "Links",
+    "all": "Alle Links",
+    "favorites": "Nützliche Links",
     "description": "Nützliche Seiten für Webentwicklung und Design: Bilder, Schriften, Farben und Werkzeuge."
   },
   "not_found": {

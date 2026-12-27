@@ -11,6 +11,7 @@
   import AboutMe from "../sections/aboutMe.svelte";
   import Projects from "../sections/projects.svelte";
   import Snippets from "../sections/snippets.svelte";
+  import Links from "../sections/links.svelte";
   import Footer from "../sections/footer.svelte";
   import Credits from "../components/credits.svelte";
   import Meta from "../components/meta.svelte";
@@ -35,5 +36,6 @@
 <Skills />
 <Projects />
 <Snippets />
+<Links />
 <Footer />
 <Credits />
