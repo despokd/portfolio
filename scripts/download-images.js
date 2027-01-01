@@ -1,5 +1,5 @@
-// Copies the Directus images that posts link to into the site, so visitors load
-// them from here and the CSP can stay at 'self'.
+// Copies the Directus images the site uses (the portrait and the ones posts link
+// to) into the site, so visitors load them from here and the CSP can stay at 'self'.
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 
 const ASSET_PATH = /^\/assets\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/|$)/i;
@@ -36,7 +36,7 @@ export function createImageDownloader({ baseUrl, headers }) {
   }
 
   return {
-    /** Map an image link in a post to the URL the site serves it from. */
+    /** Map a Directus image link to the URL the site serves it from. */
     async resolve(href) {
       const url = new URL(href, `${baseUrl}/`);
       const id =
