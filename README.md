@@ -15,7 +15,7 @@
 ## Personalization
 
 1. Manage content in Directus (fetched at build time by `scripts/fetch-content.js`, URL via `DIRECTUS_URL`) and edit `src/config.js`.
-2. Update `portrait.jpg`, `profile.jpg` and `social.jpg` to your picture in `/public/img/`
+2. Set `image_file` (small screens) and `image_file_portrait` (larger screens) of the Directus singleton `me` to your picture, and replace `social.jpg` in `/public/img/`
 3. Update icon files in `/public/icon/`
 
 ## Setup app

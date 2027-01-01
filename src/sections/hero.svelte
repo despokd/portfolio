@@ -13,7 +13,9 @@
   <Grid>
     <Row>
       <Column sm={4} md={0}>
-        <img class="portrait" src="/img/profile.jpg" alt={content.name} />
+        {#if content.image}
+          <img class="portrait" src={content.image} alt={content.name} />
+        {/if}
       </Column>
       <Column class="align-center" padding md={6} lg={10}>
         <h1>{content.name}</h1>
@@ -22,11 +24,13 @@
         <Socials cta />
       </Column>
       <Column sm={0} md={2} lg={{ span: 4, offset: 2 }}>
-        <img
-          class="portrait img-responsive"
-          src="/img/portrait.jpg"
-          alt={content.name}
-        />
+        {#if content.portrait}
+          <img
+            class="portrait img-responsive"
+            src={content.portrait}
+            alt={content.name}
+          />
+        {/if}
       </Column>
     </Row>
   </Grid>

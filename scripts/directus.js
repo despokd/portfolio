@@ -2,7 +2,7 @@
 //
 // Env: DIRECTUS_URL (default https://directus.kdomaratius.de),
 //      DIRECTUS_TOKEN (user who can read files; the public role can read the
-//      content but not the images that posts link to).
+//      content but not the images).
 export const BASE_URL = (
   process.env.DIRECTUS_URL ?? "https://directus.kdomaratius.de"
 ).replace(/\/$/, "");

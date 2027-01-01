@@ -50,7 +50,7 @@ export function homePage(content, locale) {
         ...person(content),
         jobTitle: content.slogan[locale],
         description: content.description[locale],
-        image: absolute("/img/profile.jpg"),
+        image: content.portrait ? absolute(content.portrait) : undefined,
         sameAs: content.socials
           .map(({ url }) => url)
           .filter((url) => new URL(url).origin !== new URL(config.url).origin),

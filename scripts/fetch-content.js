@@ -93,9 +93,12 @@ async function snippet(post, resolveImage) {
   };
 }
 
+/** Copy the image of a Directus file field into the site; null if the field is empty. */
+const fileImage = (id, resolveImage) => (id ? resolveImage(`/assets/${id}`) : null);
+
 async function fetchContent(resolveImage) {
   const [me, experiences, links, skills, projects, posts, global] = await Promise.all([
-    items("me", { fields: "name,translations.*" }),
+    items("me", { fields: "name,image_file,image_file_portrait,translations.*" }),
     items("experience", {
       fields: "type,start,end,place_url,translations.*",
       "filter[status][_eq]": "published",
@@ -125,6 +128,8 @@ async function fetchContent(resolveImage) {
 
   return {
     name: me.name,
+    image: await fileImage(me.image_file, resolveImage),
+    portrait: await fileImage(me.image_file_portrait, resolveImage),
     slogan: localized(me.translations, "slogan"),
     about,
     description: Object.fromEntries(
